@@ -1,0 +1,2105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>跨境选品方案</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #030816;
+      --paper: rgba(5, 14, 28, .86);
+      --ink: #eef7ff;
+      --muted: #9eb4ca;
+      --line: rgba(120, 172, 230, .24);
+      --line-strong: rgba(120, 210, 255, .58);
+      --blue: #5b8cff;
+      --cyan: #21d4e8;
+      --green: #35d399;
+      --amber: #f6b84a;
+      --red: #ff6b6b;
+      --shadow: 0 24px 80px rgba(0, 5, 14, .66);
+      --soft-shadow: 0 14px 38px rgba(0, 5, 14, .46);
+      --radius: 8px;
+      --accent: var(--blue);
+      --accent-soft: rgba(91, 140, 255, .13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      line-height: 1.55;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(33, 212, 232, .18), transparent 28%),
+        radial-gradient(circle at 84% 16%, rgba(91, 140, 255, .18), transparent 30%),
+        radial-gradient(circle at 72% 82%, rgba(53, 211, 153, .12), transparent 32%),
+        linear-gradient(135deg, #020611 0%, #061226 44%, #030815 100%);
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(92, 190, 255, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 190, 255, .045) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.9), rgba(0,0,0,.2));
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 28% 24%, rgba(255,255,255,.38), transparent 18%),
+        linear-gradient(135deg, #5b8cff 0%, #21d4e8 50%, #35d399 100%);
+      box-shadow:
+        0 0 34px rgba(33, 212, 232, .42),
+        0 16px 36px rgba(0, 5, 14, .42);
+      flex: 0 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mark::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(255,255,255,.58);
+      border-radius: 10px;
+      background:
+        linear-gradient(90deg, transparent 0 38%, rgba(255,255,255,.22) 38% 40%, transparent 40% 100%),
+        linear-gradient(0deg, transparent 0 58%, rgba(255,255,255,.18) 58% 60%, transparent 60% 100%);
+    }
+
+    .mark::after {
+      content: "";
+      position: absolute;
+      left: 17px;
+      top: 17px;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,.88);
+      border-radius: 5px;
+      transform: rotate(45deg);
+      box-shadow:
+        -13px 0 0 -7px rgba(255,255,255,.88),
+        13px 0 0 -7px rgba(255,255,255,.88),
+        0 -13px 0 -7px rgba(255,255,255,.88),
+        0 13px 0 -7px rgba(255,255,255,.88);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 4px;
+      font-size: clamp(24px, 3vw, 36px);
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .ghost-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      background: rgba(4, 14, 30, .82);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 1px 0 rgba(255,255,255,.08) inset;
+      transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .ghost-button:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 22px;
+      align-items: stretch;
+      min-height: 520px;
+    }
+
+    .question-panel,
+    .note-panel,
+    .workspace,
+    .panel,
+    .card,
+    .step-detail,
+    .compare-table {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+    }
+
+    .question-panel {
+      padding: clamp(24px, 4vw, 42px);
+      display: grid;
+      align-content: center;
+      min-height: 520px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: max-content;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(4, 14, 30, .84);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 16px rgba(53, 211, 153, .62);
+    }
+
+    .question-title {
+      max-width: 840px;
+      margin-bottom: 16px;
+      font-size: clamp(30px, 5vw, 58px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .question-copy {
+      max-width: 720px;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .mode-picker {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mode-button {
+      text-align: left;
+      min-height: 168px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(80, 180, 255, .10), rgba(255,255,255,.025)),
+        rgba(3, 12, 27, .88);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-button::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      box-shadow: 0 0 22px var(--accent);
+    }
+
+    .mode-button::after {
+      content: "";
+      position: absolute;
+      right: -34px;
+      bottom: -42px;
+      width: 130px;
+      height: 130px;
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+      border-radius: 999px;
+      opacity: .42;
+    }
+
+    .mode-button:hover,
+    .mode-button:focus-visible {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 28%, transparent), var(--shadow);
+      outline: none;
+    }
+
+    .mode-button strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .mode-button span {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .mode-button .cue {
+      margin-top: 18px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .mode-icon {
+      display: inline-grid !important;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      margin-bottom: 16px;
+      border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--accent) 15%, transparent);
+      color: var(--accent) !important;
+      box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+
+    .mode-icon svg,
+    .icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .icon {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
+      flex: 0 0 auto;
+    }
+
+    .wholesale {
+      --accent: var(--cyan);
+      --accent-soft: rgba(33, 212, 232, .13);
+    }
+
+    .premium {
+      --accent: var(--blue);
+      --accent-soft: rgba(91, 140, 255, .14);
+    }
+
+    .note-panel {
+      padding: 22px;
+      background:
+        linear-gradient(180deg, rgba(5, 15, 31, .94), rgba(3, 10, 23, .92)),
+        linear-gradient(135deg, rgba(33,212,232,.10), rgba(91,140,255,.10));
+      min-height: 520px;
+      display: grid;
+      align-content: space-between;
+    }
+
+    .note-panel h2 {
+      margin-bottom: 10px;
+      font-size: 22px;
+    }
+
+    .mini-flow {
+      display: grid;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .mini-flow div {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(3, 12, 27, .72);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .note-highlight {
+      padding: 14px;
+      border-left: 4px solid var(--green);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: rgba(53, 211, 153, .10);
+      color: #c7f6e1;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .workspace {
+      padding: 0;
+      overflow: hidden;
+      background: rgba(3, 10, 22, .92);
+    }
+
+    .workspace-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      padding: 28px;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 34%),
+        linear-gradient(135deg, var(--accent-soft), rgba(3, 12, 27, .96) 62%),
+        rgba(3, 10, 22, .96);
+    }
+
+    .mode-kicker {
+      color: var(--accent);
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .workspace-title {
+      margin-bottom: 8px;
+      font-size: clamp(26px, 3.4vw, 42px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .workspace-summary {
+      max-width: 820px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tab-button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      background: rgba(3, 12, 27, .76);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color .18s ease, color .18s ease, background .18s ease;
+    }
+
+    .tab-button.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #06101d;
+      font-weight: 900;
+    }
+
+    .workspace-body {
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 0;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .section-heading span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .diagnosis-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(80, 180, 255, .065), rgba(255,255,255,.018)),
+        rgba(3, 12, 27, .78);
+      min-height: 118px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::after,
+    .card::after,
+    .detail-box::after {
+      content: "";
+      position: absolute;
+      right: -34px;
+      top: -34px;
+      width: 88px;
+      height: 88px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      pointer-events: none;
+    }
+
+    .metric-card strong {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .metric-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric-card > *,
+    .card > *,
+    .detail-box > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .flow-layout {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step-button {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      min-height: 68px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(80, 180, 255, .06), rgba(255,255,255,.018)),
+        rgba(3, 12, 27, .82);
+      padding: 12px;
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+
+    .step-button:hover,
+    .step-button.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateX(2px);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .step-no {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #06101d;
+      font-weight: 900;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 34%, transparent);
+    }
+
+    .step-no svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .step-label strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 15px;
+    }
+
+    .step-label span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .step-detail {
+      padding: 22px;
+      box-shadow: var(--soft-shadow);
+      min-height: 360px;
+    }
+
+    .detail-title {
+      margin-bottom: 6px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .question-button {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+      border-radius: 999px;
+      background: rgba(3, 12, 27, .68);
+      color: var(--accent);
+      cursor: pointer;
+      opacity: .72;
+      transition: opacity .18s ease, transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      flex: 0 0 auto;
+    }
+
+    .question-button:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .question-button svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-row .eyebrow {
+      margin-bottom: 0;
+    }
+
+    .intro-question-button {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(120, 210, 255, .34);
+      border-radius: 999px;
+      background: rgba(3, 12, 27, .56);
+      color: var(--green);
+      cursor: pointer;
+      opacity: .68;
+      transition: opacity .18s ease, transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .intro-question-button:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+      border-color: var(--green);
+      box-shadow: 0 0 18px rgba(53, 211, 153, .22);
+    }
+
+    .intro-question-button svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .detail-purpose {
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .detail-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: rgba(3, 12, 27, .80);
+      min-height: 260px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-box h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 18px;
+    }
+
+    .detail-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 15px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .doc-links {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .doc-links-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .doc-link-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--accent) 10%, rgba(3, 12, 27, .78));
+      color: #dcecff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .doc-link:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .doc-link svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .panel {
+      padding: 20px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      padding: 18px;
+      box-shadow: none;
+      min-height: 260px;
+      background:
+        linear-gradient(135deg, rgba(80, 180, 255, .062), rgba(255,255,255,.018)),
+        rgba(3, 12, 27, .80);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 18px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 15px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .script-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      background:
+        linear-gradient(135deg, rgba(33, 212, 232, .07), rgba(91, 140, 255, .06)),
+        rgba(3, 12, 27, .84);
+      color: #c6d8ea;
+      font-size: 15px;
+    }
+
+    .script-box strong {
+      color: var(--ink);
+    }
+
+    .path-visual {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 34%),
+        linear-gradient(135deg, rgba(80, 180, 255, .055), rgba(255,255,255,.016)),
+        rgba(3, 12, 27, .84);
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .overview-panel {
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(33, 212, 232, .11), transparent 30%),
+        radial-gradient(circle at 82% 22%, rgba(91, 140, 255, .11), transparent 32%),
+        rgba(3, 10, 22, .88);
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+    }
+
+    .overview-panel h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .overview-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 250px;
+    }
+
+    .overview-svg .overview-link {
+      stroke: rgba(190, 220, 255, .62);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .overview-svg .overview-node rect,
+    .overview-svg .overview-diamond {
+      fill: rgba(5, 18, 36, .92);
+      stroke: rgba(132, 198, 255, .40);
+      stroke-width: 1.4;
+      filter: drop-shadow(0 10px 18px rgba(0, 5, 14, .42));
+    }
+
+    .overview-svg .overview-node.primary rect,
+    .overview-svg .overview-diamond.primary {
+      fill: rgba(33, 212, 232, .13);
+      stroke: rgba(33, 212, 232, .70);
+    }
+
+    .overview-svg .overview-node.premium rect {
+      fill: rgba(91, 140, 255, .13);
+      stroke: rgba(91, 140, 255, .70);
+    }
+
+    .overview-svg text {
+      fill: #eaf6ff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .overview-svg .small-text {
+      fill: #b9c9dc;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .path-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 520px;
+    }
+
+    .path-svg .grid-line {
+      stroke: rgba(120, 210, 255, .08);
+      stroke-width: 1;
+    }
+
+    .path-svg .link {
+      stroke: rgba(190, 220, 255, .58);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .path-svg .link.dashed {
+      stroke: rgba(255, 190, 105, .72);
+      stroke-dasharray: 5 6;
+    }
+
+    .path-svg .node rect {
+      fill: rgba(5, 18, 36, .92);
+      stroke: rgba(132, 198, 255, .38);
+      stroke-width: 1.4;
+      rx: 8;
+      filter: drop-shadow(0 10px 18px rgba(0, 5, 14, .42));
+    }
+
+    .path-svg .node.primary rect {
+      fill: color-mix(in srgb, var(--accent) 20%, rgba(5, 18, 36, .92));
+      stroke: color-mix(in srgb, var(--accent) 70%, rgba(255,255,255,.18));
+    }
+
+    .path-svg .node.exit rect {
+      fill: rgba(70, 31, 30, .52);
+      stroke: rgba(255, 142, 110, .42);
+    }
+
+    .path-svg .node text {
+      fill: #eaf6ff;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .path-svg .node.exit text {
+      fill: #ffd7cd;
+    }
+
+    .path-svg .label {
+      fill: #ffc56b;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .path-svg .section-title {
+      fill: var(--ink);
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .path-svg .section-subtitle {
+      fill: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .compare-table {
+      width: 100%;
+      overflow: hidden;
+      box-shadow: var(--soft-shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #fff;
+      background: rgba(3, 12, 27, .86);
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      background: rgba(75, 130, 190, .16);
+      color: #d7e7f7;
+      font-size: 14px;
+    }
+
+    td {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    td:first-child {
+      color: var(--ink);
+      font-weight: 800;
+      width: 16%;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding: 16px;
+      border-left: 5px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: rgba(3, 12, 27, .86);
+      color: var(--muted);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(1, 6, 14, .72);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal {
+      width: min(760px, 100%);
+      max-height: min(760px, calc(100vh - 48px));
+      overflow: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 28%),
+        rgba(4, 13, 28, .96);
+      box-shadow: 0 28px 90px rgba(0, 5, 14, .72);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 22px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-title {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .modal-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .modal-close {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .question-list li {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(3, 12, 27, .62);
+      color: #d6e6f6;
+      font-size: 15px;
+    }
+
+    .question-index {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1000px) {
+      .hero,
+      .flow-layout,
+      .workspace-header {
+        grid-template-columns: 1fr;
+      }
+
+      .note-panel,
+      .question-panel {
+        min-height: auto;
+      }
+
+      .diagnosis-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mode-tabs {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .topbar,
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .mode-picker,
+      .diagnosis-grid,
+      .cards-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-box {
+        min-height: auto;
+      }
+
+      .card {
+        min-height: auto;
+      }
+
+      .question-panel,
+      .workspace-body,
+      .workspace-header {
+        padding: 18px;
+      }
+
+      .question-title {
+        font-size: 34px;
+      }
+
+      .flow-layout {
+        gap: 12px;
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        border-bottom: 1px solid var(--line);
+      }
+
+      tr:last-child {
+        border-bottom: 0;
+      }
+
+      td {
+        border-bottom: 0;
+        padding: 10px 14px;
+      }
+
+      td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 900;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>跨境选品方案</h1>
+          <p class="subtitle">先诊断客户业务模式，再进入对应方案路径。</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-button hidden" id="backButton" type="button">重新选择模式</button>
+      </div>
+    </header>
+
+    <section class="hero" id="chooser">
+      <div class="question-panel">
+        <div class="eyebrow-row">
+          <div class="eyebrow">第一步</div>
+          <button class="intro-question-button" id="introQuestionButton" type="button" aria-label="查看开场交流问题" title="开场交流问题">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 1 1 4.9 2.3c-.9.5-1.5 1.2-1.5 2.2"></path><path d="M12 17h.01"></path></svg>
+          </button>
+        </div>
+        <h2 class="question-title">您的选品更偏哪一种模式？</h2>
+        <p class="question-copy">
+          请选择更贴近当前业务的选品模式，进入对应的方案路径。
+        </p>
+        <div class="mode-picker">
+          <button class="mode-button wholesale" type="button" data-mode="wholesale">
+            <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="M3.3 7 12 12l8.7-5"></path><path d="M12 22V12"></path></svg></span>
+            <strong>批量铺货测试</strong>
+            <span>SKU 多，上新快，需要快速筛出可上架测试的产品。</span>
+            <span class="cue">进入铺货模式</span>
+          </button>
+          <button class="mode-button premium" type="button" data-mode="premium">
+            <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path></svg></span>
+            <strong>少量深度运营</strong>
+            <span>单品投入更高，需要判断产品是否值得长期运营。</span>
+            <span class="cue">进入精铺模式</span>
+          </button>
+        </div>
+
+        <div class="overview-panel">
+          <h3>总览图</h3>
+          <svg class="overview-svg" viewBox="0 0 1160 330" role="img" aria-label="选品方案总览图">
+            <defs>
+              <marker id="overview-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#bfefff"></path>
+              </marker>
+            </defs>
+
+            <g class="overview-node primary">
+              <rect x="20" y="135" width="130" height="52" rx="8" ry="8"></rect>
+              <text x="85" y="167" text-anchor="middle">客户选品需求</text>
+            </g>
+            <line class="overview-link" x1="150" y1="161" x2="205" y2="161" marker-end="url(#overview-arrow)"></line>
+
+            <polygon class="overview-diamond primary" points="260,92 330,161 260,230 190,161"></polygon>
+            <text x="260" y="166" text-anchor="middle">业务模式判断</text>
+
+            <path class="overview-link" d="M330 150 C365 130 380 120 415 120" marker-end="url(#overview-arrow)"></path>
+            <path class="overview-link" d="M330 172 C365 195 380 205 415 205" marker-end="url(#overview-arrow)"></path>
+
+            <g class="overview-node">
+              <rect x="420" y="94" width="120" height="52" rx="8" ry="8"></rect>
+              <text x="480" y="126" text-anchor="middle">铺货模式</text>
+            </g>
+            <g class="overview-node premium">
+              <rect x="420" y="179" width="120" height="52" rx="8" ry="8"></rect>
+              <text x="480" y="211" text-anchor="middle">精铺模式</text>
+            </g>
+
+            <line class="overview-link" x1="540" y1="120" x2="590" y2="120" marker-end="url(#overview-arrow)"></line>
+            <line class="overview-link" x1="540" y1="205" x2="590" y2="205" marker-end="url(#overview-arrow)"></line>
+
+            <g class="overview-node">
+              <rect x="595" y="84" width="170" height="72" rx="8" ry="8"></rect>
+              <text x="680" y="112" text-anchor="middle">目标</text>
+              <text class="small-text" x="680" y="136" text-anchor="middle">批量找品、快速测试</text>
+            </g>
+            <g class="overview-node premium">
+              <rect x="595" y="169" width="170" height="72" rx="8" ry="8"></rect>
+              <text x="680" y="197" text-anchor="middle">目标</text>
+              <text class="small-text" x="680" y="221" text-anchor="middle">少量产品深度判断</text>
+            </g>
+
+            <line class="overview-link" x1="765" y1="120" x2="810" y2="120" marker-end="url(#overview-arrow)"></line>
+            <line class="overview-link" x1="765" y1="205" x2="810" y2="205" marker-end="url(#overview-arrow)"></line>
+
+            <g class="overview-node">
+              <rect x="815" y="78" width="170" height="84" rx="8" ry="8"></rect>
+              <text x="900" y="105" text-anchor="middle">重点</text>
+              <text class="small-text" x="900" y="129" text-anchor="middle">效率、供应链、利润</text>
+              <text class="small-text" x="900" y="149" text-anchor="middle">风险、上架</text>
+            </g>
+            <g class="overview-node premium">
+              <rect x="815" y="163" width="170" height="84" rx="8" ry="8"></rect>
+              <text x="900" y="190" text-anchor="middle">重点</text>
+              <text class="small-text" x="900" y="214" text-anchor="middle">市场机会、用户痛点</text>
+              <text class="small-text" x="900" y="234" text-anchor="middle">竞品差异化、利润、风险</text>
+            </g>
+
+            <line class="overview-link" x1="985" y1="120" x2="1025" y2="120" marker-end="url(#overview-arrow)"></line>
+            <line class="overview-link" x1="985" y1="205" x2="1025" y2="205" marker-end="url(#overview-arrow)"></line>
+
+            <g class="overview-node">
+              <rect x="1030" y="84" width="110" height="72" rx="8" ry="8"></rect>
+              <text x="1085" y="112" text-anchor="middle">输出</text>
+              <text class="small-text" x="1085" y="136" text-anchor="middle">可上架测试产品池</text>
+            </g>
+            <g class="overview-node premium">
+              <rect x="1030" y="169" width="110" height="72" rx="8" ry="8"></rect>
+              <text x="1085" y="197" text-anchor="middle">输出</text>
+              <text class="small-text" x="1085" y="221" text-anchor="middle">值得立项的机会</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <aside class="note-panel">
+        <div>
+          <h2>方案交流路径</h2>
+          <p class="subtitle">先明确业务模式，再围绕核心目标展开方案。</p>
+          <div class="mini-flow">
+            <div>1. 明确当前选品模式</div>
+            <div>2. 确认主要目标：效率、利润、风险、上架或深度分析</div>
+            <div>3. 展示对应业务路径</div>
+            <div>4. 选择一个真实场景试点</div>
+          </div>
+        </div>
+        <div class="note-highlight">
+          两种模式都需要选品，只是铺货重效率，精铺重判断。
+        </div>
+      </aside>
+    </section>
+
+    <section class="workspace hidden" id="workspace" aria-live="polite">
+      <div class="workspace-header">
+        <div>
+          <div class="mode-kicker" id="modeKicker"></div>
+          <h2 class="workspace-title" id="modeTitle"></h2>
+          <p class="workspace-summary" id="modeSummary"></p>
+        </div>
+        <div class="mode-tabs" role="tablist" aria-label="方案模式切换">
+          <button class="tab-button" type="button" data-mode="wholesale">铺货模式</button>
+          <button class="tab-button" type="button" data-mode="premium">精铺模式</button>
+        </div>
+      </div>
+
+      <div class="workspace-body">
+        <section>
+          <div class="section-heading">
+            <h2>适用场景与方案价值</h2>
+            <span>快速了解该模式适合解决哪些业务问题</span>
+          </div>
+          <div class="diagnosis-grid" id="diagnosisGrid"></div>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <h2>方案流程拆解</h2>
+            <span>点击步骤查看服务内容、分析方式和交付成果</span>
+          </div>
+          <div class="flow-layout">
+            <div class="steps" id="stepList"></div>
+            <article class="step-detail" id="stepDetail"></article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h2>业务路径图</h2>
+            <span>按当前模式自动切换，展示完整业务路径</span>
+          </div>
+          <div class="path-visual" id="pathDiagram"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h2>试点方案</h2>
+            <span>建议先从一个真实业务场景开始验证效果</span>
+          </div>
+          <div class="cards-3" id="pilotCards"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h2>方案建议</h2>
+            <span>用于说明推荐的落地方式</span>
+          </div>
+          <div class="script-box" id="scriptBox"></div>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <h2>铺货与精铺对比</h2>
+            <span>用于快速理解两种业务模式的差异</span>
+          </div>
+          <div class="compare-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>维度</th>
+                  <th>铺货模式</th>
+                  <th>精铺模式</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="维度">核心目标</td>
+                  <td data-label="铺货模式">从大量候选品中筛出可测试产品。</td>
+                  <td data-label="精铺模式">判断产品是否值得深度投入。</td>
+                </tr>
+                <tr>
+                  <td data-label="维度">关注重点</td>
+                  <td data-label="铺货模式">效率、供应链、基础利润、风险、批量上架。</td>
+                  <td data-label="精铺模式">类目机会、用户痛点、竞品差异化、利润、风险。</td>
+                </tr>
+                <tr>
+                  <td data-label="维度">分析深度</td>
+                  <td data-label="铺货模式">轻量批量筛选，快速淘汰不适合产品。</td>
+                  <td data-label="精铺模式">深度单品分析，降低立项试错成本。</td>
+                </tr>
+                <tr>
+                  <td data-label="维度">交付成果</td>
+                  <td data-label="铺货模式">可上架测试产品池、供应商报价表、利润初算、风险筛选。</td>
+                  <td data-label="精铺模式">类目机会判断、用户痛点、差异化方向、产品立项建议。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      <p class="footer-note" id="footerNote"></p>
+      </div>
+    </section>
+
+    <div class="modal-backdrop hidden" id="questionModal" role="dialog" aria-modal="true" aria-labelledby="questionModalTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title" id="questionModalTitle">可选交流问题</h2>
+            <p class="modal-subtitle" id="questionModalSubtitle"></p>
+          </div>
+          <button class="modal-close" id="questionModalClose" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <ul class="question-list" id="questionModalList"></ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const iconSvgs = {
+      users: '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+      alert: '<svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>',
+      route: '<svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"></circle><circle cx="18" cy="5" r="3"></circle><path d="M12 19h3a3 3 0 0 0 3-3v-8"></path><path d="M6 16V8a3 3 0 0 1 3-3h3"></path></svg>',
+      check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>',
+      database: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>',
+      truck: '<svg viewBox="0 0 24 24"><path d="M10 17h4V5H2v12h3"></path><path d="M14 17h1"></path><path d="M19 17h3v-6l-3-4h-5"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>',
+      calculator: '<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8"></path><path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>',
+      shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+      upload: '<svg viewBox="0 0 24 24"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M20 16v4H4v-4"></path></svg>',
+      target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path></svg>',
+      chart: '<svg viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 5-7"></path></svg>',
+      message: '<svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"></path></svg>',
+      tag: '<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"></path><circle cx="7.5" cy="7.5" r=".5"></circle></svg>',
+      clipboard: '<svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M8 12h8"></path><path d="M8 16h5"></path></svg>',
+      spark: '<svg viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 11-14h-8l0-6Z"></path></svg>',
+      output: '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path><path d="M8 17h8"></path></svg>',
+      link: '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"></path><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"></path></svg>',
+      external: '<svg viewBox="0 0 24 24"><path d="M14 3h7v7"></path><path d="M10 14 21 3"></path><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"></path></svg>'
+    };
+
+    const docs = {
+      overview: { label: "选品方案总览", url: "https://ying-dao.feishu.cn/wiki/P0kDw1C1vi2eV5kQA5WcpctEnyf" },
+      initialSystem: { label: "初选系统方案", url: "https://ying-dao.feishu.cn/wiki/CC6awLbzUiWzNqkS7kJcMqrinyf" },
+      newProduct: { label: "亚马逊新品榜采集", url: "https://ying-dao.feishu.cn/wiki/CAdmw2DNXiPWkCkMmV7cnoNynXf" },
+      imageSearch1688: { label: "1688 以图搜图与询盘", url: "https://ying-dao.feishu.cn/wiki/LtFywlF3siWgR7k1Gx3cMmEPnd9" },
+      inquiryV2: { label: "1688 询盘方案 2.0", url: "https://ying-dao.feishu.cn/wiki/MrNtwwRX3iVLqokYVsUcqgZ3nbh" },
+      inquiryV1: { label: "1688 询盘方案 1.0", url: "https://ying-dao.feishu.cn/wiki/OwBVwJ7xPiEPBKkdvwzcJkUdnKT" },
+      imageSimilarity: { label: "图片相似度与查重", url: "https://ying-dao.feishu.cn/wiki/NbxQwDO0PiB3Wpkn8NTc9Cv0nFc" },
+      reviewWords: { label: "评论采集与词频分析", url: "https://ying-dao.feishu.cn/wiki/WfNXwjsiGifK89keJ2lctu6Qnzh" },
+      aiReview: { label: "AI 评论分析系统", url: "https://ying-dao.feishu.cn/wiki/VET5wjzNSip5Zckc4HgcW58XnZn" },
+      sellingPoint: { label: "卖点分析与 AI 标签", url: "https://ying-dao.feishu.cn/wiki/KN2rwui2iiEkunkBiZJciXkQntd" }
+    };
+
+    function icon(name) {
+      return `<span class="icon" aria-hidden="true">${iconSvgs[name] || iconSvgs.spark}</span>`;
+    }
+
+    const detailIcons = {
+      "服务内容": "route",
+      "分析方式": "spark",
+      "交付成果": "output"
+    };
+
+    const solutionData = {
+      wholesale: {
+        className: "wholesale",
+        kicker: "铺货模式｜批量铺货测试",
+        title: "跨境批量选品与上架提效方案",
+        summary: "适合 SKU 多、上新频繁、需要批量验证供应链和快速上架测试的客户。核心不是深度打磨单品，而是把大量候选品快速过滤成可测产品池。",
+        diagnosis: [
+          ["适用客户", "SKU 多，上新频繁，多平台或多店铺铺货。"],
+          ["典型痛点", "产品链接很多，但查 1688、询盘、算利润、查重和上架都慢。"],
+          ["方案重点", "批量找品、供应链验证、利润测算、风险查重、素材处理。"],
+          ["成功标准", "更快筛出可测品，减少无效上架和高风险产品。"]
+        ],
+        steps: [
+          {
+            title: "批量候选品导入",
+            short: "先建立可处理产品池",
+            purpose: "客户通常已经从榜单、竞品店铺、运营经验中积累了大量候选产品，第一步是把这些候选品整理成可批量处理的数据。",
+            actions: ["导入产品链接、图片或关键词", "补充目标平台、国家、价格带", "按类目、价格、来源做初步分组"],
+            tools: ["亚马逊新品/类目采集", "竞品商品数据整理", "候选品池结构化"],
+            outputs: ["候选产品池", "产品基础信息表", "待验证优先级"],
+            docs: [docs.overview, docs.initialSystem, docs.newProduct],
+            questions: [
+              "目前候选产品主要来自哪些来源：榜单、竞品店铺、供应商推荐，还是运营人工搜索？",
+              "每天或每周大概会沉淀多少个候选产品？其中最终能进入上架测试的大概占比是多少？",
+              "你们筛掉候选品时，最常见的淘汰原因是什么：价格、供应链、侵权、利润，还是类目不适配？",
+              "现在是否有统一的候选品表格字段，比如平台、国家、类目、价格带、图片、竞品链接？",
+              "如果我们先跑试点，你们更希望从现有候选链接开始，还是从目标类目重新采集一批产品？"
+            ]
+          },
+          {
+            title: "供应链验证",
+            short: "看 1688 是否找得到货",
+            purpose: "铺货客户最怕前面看中了产品，后面发现没有货源或报价不合适。供应链验证要尽早做。",
+            actions: ["用图片或关键词在 1688 搜品", "筛选供应商并发起询盘", "记录报价、MOQ、交期和规格"],
+            tools: ["1688 以图搜图", "供应商询盘", "回复监控"],
+            outputs: ["供应商列表", "报价/MOQ/交期", "供应链可行性判断"],
+            docs: [docs.imageSearch1688, docs.inquiryV2, docs.inquiryV1],
+            questions: [
+              "现在查 1688 供应链是运营自己查，还是采购同事统一处理？",
+              "一个候选产品通常会联系几个供应商？你们如何判断供应商是否合适？",
+              "询盘时最关心哪些信息：报价、MOQ、交期、规格、包装、定制能力，还是现货情况？",
+              "供应商回复后，现在是如何整理报价和交期的？有没有固定对比表？",
+              "你们最常遇到的供应链问题是什么：找不到同款、报价过高、起订量太高，还是响应慢？"
+            ]
+          },
+          {
+            title: "利润测算",
+            short: "快速淘汰没利润产品",
+            purpose: "铺货不是只要能上架，还要判断基础利润是否成立。没有利润的产品应提前淘汰。",
+            actions: ["整理采购价、物流费、平台费", "采集或估算广告 CPC", "按客户利润规则做初算"],
+            tools: ["AI 提取聊天信息", "CPC 广告竞价采集", "利润计算"],
+            outputs: ["利润测算表", "建议推进/观察/淘汰", "低利润产品清单"],
+            docs: [docs.inquiryV2, docs.imageSearch1688],
+            questions: [
+              "你们现在判断一个铺货产品是否值得上架，最低利润率或毛利要求是多少？",
+              "利润测算里通常会纳入哪些成本：采购价、头程、平台费、广告费、退货损耗？",
+              "广告 CPC 或站内推广成本现在是怎么估算的？",
+              "有没有出现过产品能出单但利润很薄，后续不得不下架的情况？",
+              "试点时，我们是否可以沿用你们现有利润模板，还是需要一起梳理一版标准口径？"
+            ]
+          },
+          {
+            title: "风险查重",
+            short: "降低侵权和重复开发风险",
+            purpose: "铺货 SKU 多，风险不能靠人工逐个看。需要批量前置排查明显高风险或重复开发产品。",
+            actions: ["做图片相似度判断", "进行专利风险初筛", "与既有产品库做重复判断"],
+            tools: ["图片相似度对比", "专利查询", "产品重复度查重"],
+            outputs: ["高风险产品标记", "重复产品清单", "可安全推进产品池"],
+            docs: [docs.imageSimilarity],
+            questions: [
+              "过去是否遇到过侵权投诉、图片相似、专利风险或平台下架问题？",
+              "你们现在是在哪个环节做风险排查：选品前、上架前，还是出问题后再处理？",
+              "是否有已有产品库，可以用于判断是否重复开发或重复上架？",
+              "哪些类目或产品形态在你们业务里属于高风险，需要更谨慎筛选？",
+              "风险排查结果你们希望怎么呈现：风险等级、淘汰原因，还是人工复核清单？"
+            ]
+          },
+          {
+            title: "批量上架提效",
+            short: "让可测品更快铺出去",
+            purpose: "铺货业务的机会来自速度。选出来后，还要快速完成图片、文案、多语言和多平台上架处理。",
+            actions: ["图片文字翻译", "多语言图片批量替换", "生成和质检上架文案"],
+            tools: ["图片翻译", "PS 自动化多语言替换", "小众平台上架"],
+            outputs: ["可上架素材包", "多语言图片", "批量上架产品清单"],
+            docs: [docs.overview],
+            questions: [
+              "选出产品后，从准备素材到完成上架通常需要多久？最耗时的是图片、文案，还是平台字段适配？",
+              "你们是否需要同时覆盖多个国家或多语言站点？",
+              "图片上的文字翻译和替换现在是由谁处理？是否需要设计或 PS 同事介入？",
+              "同一个 SKU 会同步上架到哪些平台？不同平台的素材和文案要求差异大吗？",
+              "如果做上架提效试点，你们更希望先验证图片处理、多语言文案，还是多平台上架流程？"
+            ]
+          }
+        ],
+        pilots: [
+          ["建议输入", ["50-100 个候选产品链接或图片", "目标平台和国家", "利润测算规则与询盘模板"]],
+          ["试点动作", ["1688 搜品与询盘", "报价信息提取", "利润测算和风险查重"]],
+          ["交付结果", ["可上架测试产品池", "供应商对比表", "淘汰原因与风险标记"]]
+        ],
+        script: "<strong>建议落地方式：</strong>如果您是铺货业务，我们建议先拿一批真实候选品跑后处理试点。我们会把产品批量做供应链验证、报价整理、利润初算和风险查重，最后输出哪些产品适合进入上架测试，哪些产品建议提前淘汰。",
+        footer: "铺货方案的核心价值：从大量产品里更快筛出可测品，让上新效率、供应链验证、利润判断和风险过滤形成一条连续流程。"
+      },
+      premium: {
+        className: "premium",
+        kicker: "精铺模式｜少量深度运营",
+        title: "跨境深度选品与单品机会分析方案",
+        summary: "适合 SKU 相对少、单品投入高、需要判断类目机会和差异化空间的客户。核心是降低选错品后的广告、备货和运营试错成本。",
+        diagnosis: [
+          ["适用客户", "SKU 少到中等，单品会投入拍摄、广告、备货和运营。"],
+          ["典型痛点", "不知道用户痛点、竞品差异化和产品是否值得立项。"],
+          ["方案重点", "类目机会、评论洞察、卖点拆解、供应链利润、风险判断。"],
+          ["成功标准", "提高单品立项质量，减少拍脑袋选品和后期试错。"]
+        ],
+        steps: [
+          {
+            title: "目标类目确认",
+            short: "明确分析边界",
+            purpose: "精铺分析不能泛泛看市场，要先确定平台、国家、类目、价格带和竞品样本。",
+            actions: ["确认目标平台和国家", "明确目标类目与价格带", "收集 3-5 个典型竞品 ASIN 或链接"],
+            tools: ["类目数据整理", "竞品样本归集", "历史成功/失败案例对照"],
+            outputs: ["调研范围", "竞品样本池", "客户立项标准"],
+            docs: [docs.overview, docs.initialSystem],
+            questions: [
+              "你们这次想重点分析的是哪个平台、国家和类目？为什么优先考虑这个方向？",
+              "当前是否已经有目标产品或竞品 ASIN？这些竞品是如何选出来的？",
+              "你们判断一个新品是否可以立项，通常会看哪些标准：市场容量、价格带、评价量、利润，还是供应链？",
+              "过去成功品和失败品分别有什么共同特征？",
+              "这次深度调研最终希望支持什么决策：进入类目、选择产品、改款方向，还是广告/备货投入？"
+            ]
+          },
+          {
+            title: "市场与竞品拆解",
+            short: "看市场怎么卖",
+            purpose: "先判断类目是否有进入空间，再看竞品的价格、评价、图片、标题、五点描述和卖点结构。",
+            actions: ["分析新品榜和类目榜", "拆解竞品 Listing", "整理价格带、评价量和卖点表达"],
+            tools: ["亚马逊新品/类目采集", "亚马逊卖点分析", "AI 标签"],
+            outputs: ["市场机会判断", "竞品卖点结构", "主流打法总结"],
+            docs: [docs.newProduct, docs.sellingPoint],
+            questions: [
+              "这个类目里你们认为主要竞争对手是谁？他们强在哪里？",
+              "竞品的价格带、评价量、评分和上架时间是否已经做过对比？",
+              "你们更关注头部竞品打法，还是新品/增长较快产品的打法？",
+              "目前 Listing 拆解主要看哪些内容：标题、五点、图片、A+、视频，还是问答？",
+              "如果竞品看起来都很相似，你们更希望从功能、场景、包装、内容表达哪个方向找差异？"
+            ]
+          },
+          {
+            title: "评论与用户洞察",
+            short: "从用户反馈找机会",
+            purpose: "精铺差异化很多时候来自用户评论，尤其是差评和高价值评论里的反复痛点。",
+            actions: ["采集竞品评论", "做词频和情绪倾向分析", "归类好评原因、差评原因、使用场景"],
+            tools: ["评论采集", "词频分析", "AI 评论分析系统"],
+            outputs: ["用户痛点", "购买动机", "差评原因和改进机会"],
+            docs: [docs.reviewWords, docs.aiReview],
+            questions: [
+              "你们现在会系统分析竞品评论吗？还是主要依赖运营人工浏览？",
+              "更关注好评里的购买动机，还是差评里的改进机会？",
+              "是否有特别想验证的用户痛点或产品假设？",
+              "高价值评论通常如何被沉淀到产品、运营或 Listing 优化里？",
+              "评论分析结果你们希望输出成什么形式：痛点标签、差评归因、场景分布，还是卖点建议？"
+            ]
+          },
+          {
+            title: "差异化机会判断",
+            short: "形成产品切入方向",
+            purpose: "把用户洞察和竞品卖点结合起来，判断产品能否形成差异化，而不是只做同款。",
+            actions: ["提炼未满足需求", "形成卖点和功能改进方向", "判断同质化程度"],
+            tools: ["AI 标签", "卖点重构", "图片重复度判断"],
+            outputs: ["差异化机会点", "建议主打卖点", "同质化风险提示"],
+            docs: [docs.sellingPoint, docs.aiReview, docs.imageSimilarity],
+            questions: [
+              "如果要做这个产品，你们希望差异化来自功能改进、外观设计、套装组合，还是内容表达？",
+              "竞品中哪些卖点已经被充分竞争，哪些卖点还没有被讲透？",
+              "用户差评中有没有反复出现但竞品没有解决的问题？",
+              "供应链是否支持你们做差异化调整，比如改尺寸、材质、配件、包装或说明书？",
+              "最终差异化方向需要服务于哪个目标：提升转化、提高客单价、降低差评，还是形成品牌识别？"
+            ]
+          },
+          {
+            title: "供应链、利润与风险验证",
+            short: "决定是否值得立项",
+            purpose: "精铺最终要回到商业可行性：是否能稳定供货、是否有利润、是否存在专利或图片相似风险。",
+            actions: ["1688 搜品并询盘", "测算采购、物流、广告和平台成本", "做专利与图片相似度初筛"],
+            tools: ["1688 询盘", "利润计算", "专利查询"],
+            outputs: ["立项建议", "供应链可行性", "利润与风险结论"],
+            docs: [docs.inquiryV2, docs.imageSearch1688, docs.imageSimilarity],
+            questions: [
+              "在精铺立项前，你们通常会验证到什么程度才会进入打样或备货？",
+              "供应链侧最重要的是成本、品质稳定、定制能力，还是交期？",
+              "广告、拍摄、备货等前期投入大概会如何估算？",
+              "风险验证中，你们最担心专利、图片相似、同质化，还是平台政策限制？",
+              "立项结论你们希望分成哪些等级：建议推进、继续观察、不建议投入，还是需要人工复核？"
+            ]
+          }
+        ],
+        pilots: [
+          ["建议输入", ["1 个目标类目或产品方向", "3-5 个竞品 ASIN 或链接", "目标价格带和利润要求"]],
+          ["试点动作", ["竞品卖点拆解", "评论采集与 AI 洞察", "供应链、利润、风险验证"]],
+          ["交付结果", ["用户痛点与机会点", "差异化方向", "建议推进/观察/不建议立项"]]
+        ],
+        script: "<strong>建议落地方式：</strong>如果您是精铺业务，我们建议先围绕一个目标类目做深度选品调研。我们会分析竞品卖点、用户评论、差评原因和差异化机会，再结合供应链、利润和风险验证，帮助您判断这个产品是否值得投入广告、备货和运营资源。",
+        footer: "精铺方案的核心价值：把单品立项从经验判断变成市场、用户、竞品、供应链、利润和风险共同验证的决策流程。"
+      }
+    };
+
+    const chooser = document.querySelector("#chooser");
+    const workspace = document.querySelector("#workspace");
+    const backButton = document.querySelector("#backButton");
+    const modeKicker = document.querySelector("#modeKicker");
+    const modeTitle = document.querySelector("#modeTitle");
+    const modeSummary = document.querySelector("#modeSummary");
+    const diagnosisGrid = document.querySelector("#diagnosisGrid");
+    const stepList = document.querySelector("#stepList");
+    const stepDetail = document.querySelector("#stepDetail");
+    const pathDiagram = document.querySelector("#pathDiagram");
+    const pilotCards = document.querySelector("#pilotCards");
+    const scriptBox = document.querySelector("#scriptBox");
+    const footerNote = document.querySelector("#footerNote");
+    const questionModal = document.querySelector("#questionModal");
+    const questionModalTitle = document.querySelector("#questionModalTitle");
+    const questionModalSubtitle = document.querySelector("#questionModalSubtitle");
+    const questionModalList = document.querySelector("#questionModalList");
+    const questionModalClose = document.querySelector("#questionModalClose");
+    const introQuestionButton = document.querySelector("#introQuestionButton");
+    const tabButtons = [...document.querySelectorAll(".tab-button")];
+
+    let activeMode = "wholesale";
+    let activeStep = 0;
+
+    function list(items) {
+      return `<ul>${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
+    }
+
+    function docLinks(docsForStep = []) {
+      if (!docsForStep.length) return "";
+      return `
+        <div class="doc-links">
+          <div class="doc-links-title">${icon("link")}相关方案文档</div>
+          <div class="doc-link-list">
+            ${docsForStep.map(doc => `
+              <a class="doc-link" href="${doc.url}" target="_blank" rel="noopener noreferrer">
+                ${iconSvgs.external}
+                <span>${doc.label}</span>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function openQuestions(mode, index) {
+      const step = solutionData[mode].steps[index];
+      questionModalTitle.textContent = `${step.title}｜交流问题`;
+      questionModalSubtitle.textContent = "这些问题不会直接展示在主页面里，可按客户交流节奏选择性追问。";
+      questionModalList.innerHTML = (step.questions || []).map((question, questionIndex) => `
+        <li>
+          <span class="question-index">${questionIndex + 1}</span>
+          <span>${question}</span>
+        </li>
+      `).join("");
+      questionModal.classList.remove("hidden");
+    }
+
+    function openIntroQuestions() {
+      const questions = [
+        "你们现在主要做哪些平台？亚马逊、TikTok、Temu、独立站，还是多平台？",
+        "现在选品来源主要来自哪里？亚马逊榜单、竞品店铺、1688、供应商推荐、社媒趋势？",
+        "一个新品从发现到决定上架，通常要经过哪些步骤？",
+        "当前最耗时间的是找品、筛品、询盘、算利润、查侵权，还是做上架素材？",
+        "现在团队有没有固定的选品表、利润测算表、评论分析方法？"
+      ];
+      questionModalTitle.textContent = "开场诊断问题";
+      questionModalSubtitle.textContent = "目的：判断更适合从初选系统、精选分析，还是上架提效切入。";
+      questionModalList.innerHTML = questions.map((question, questionIndex) => `
+        <li>
+          <span class="question-index">${questionIndex + 1}</span>
+          <span>${question}</span>
+        </li>
+      `).join("");
+      questionModal.classList.remove("hidden");
+    }
+
+    function closeQuestions() {
+      questionModal.classList.add("hidden");
+    }
+
+    function svgNode(x, y, width, height, lines, className = "") {
+      const lineHeight = 21;
+      const startY = y + height / 2 - ((lines.length - 1) * lineHeight) / 2 + 6;
+      const text = lines.map((line, index) =>
+        `<tspan x="${x + width / 2}" y="${startY + index * lineHeight}">${line}</tspan>`
+      ).join("");
+      return `
+        <g class="node ${className}">
+          <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="8" ry="8"></rect>
+          <text text-anchor="middle">${text}</text>
+        </g>
+      `;
+    }
+
+    function svgLine(x1, y1, x2, y2, markerId, dashed = false) {
+      return `<line class="link${dashed ? " dashed" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${markerId})"></line>`;
+    }
+
+    function svgCurve(path, markerId, dashed = false) {
+      return `<path class="link${dashed ? " dashed" : ""}" d="${path}" marker-end="url(#${markerId})"></path>`;
+    }
+
+    function svgGrid(width, height) {
+      const vertical = Array.from({ length: Math.floor(width / 80) + 1 }, (_, index) => {
+        const x = index * 80;
+        return `<line class="grid-line" x1="${x}" y1="0" x2="${x}" y2="${height}"></line>`;
+      }).join("");
+      const horizontal = Array.from({ length: Math.floor(height / 80) + 1 }, (_, index) => {
+        const y = index * 80;
+        return `<line class="grid-line" x1="0" y1="${y}" x2="${width}" y2="${y}"></line>`;
+      }).join("");
+      return vertical + horizontal;
+    }
+
+    function svgDefs(markerId) {
+      return `
+        <defs>
+          <marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#bfefff"></path>
+          </marker>
+        </defs>
+      `;
+    }
+
+    function wholesalePathDiagram() {
+      const marker = "arrow-wholesale";
+      return `
+        <svg class="path-svg" viewBox="0 0 900 1040" role="img" aria-label="铺货模式业务路径图">
+          ${svgDefs(marker)}
+          ${svgGrid(900, 1040)}
+          <text class="section-title" x="40" y="48">铺货模式业务路径</text>
+          <text class="section-subtitle" x="40" y="76">大量候选品进入漏斗，逐层淘汰不适合、无利润和高风险产品。</text>
+          ${svgNode(360, 105, 180, 48, ["大量候选产品"], "primary")}
+          ${svgLine(450, 153, 450, 195, marker)}
+          ${svgNode(375, 200, 150, 48, ["批量初筛"])}
+          ${svgCurve("M 435 248 C 335 285, 295 300, 285 350", marker)}
+          ${svgCurve("M 515 248 C 585 282, 625 300, 650 350", marker, true)}
+          <text class="label" x="632" y="300">淘汰</text>
+          ${svgNode(195, 350, 210, 52, ["1688 供应链验证"])}
+          ${svgNode(570, 350, 210, 52, ["明显不适合产品"], "exit")}
+          ${svgLine(300, 402, 300, 460, marker)}
+          ${svgNode(175, 465, 250, 52, ["报价/MOQ/交期提取"])}
+          ${svgLine(300, 517, 300, 575, marker)}
+          ${svgNode(220, 580, 160, 52, ["利润测算"])}
+          ${svgCurve("M 285 632 C 215 665, 180 685, 170 735", marker)}
+          ${svgCurve("M 375 632 C 510 675, 590 690, 635 735", marker, true)}
+          <text class="label" x="590" y="690">淘汰</text>
+          ${svgNode(30, 735, 280, 52, ["图片相似度/专利/重复查重"])}
+          ${svgNode(545, 735, 190, 52, ["无利润产品"], "exit")}
+          ${svgCurve("M 165 787 C 115 812, 100 835, 100 858", marker)}
+          ${svgCurve("M 305 787 C 420 818, 480 830, 520 858", marker, true)}
+          <text class="label" x="460" y="828">淘汰</text>
+          ${svgNode(0, 858, 230, 52, ["图片翻译/多语言", "素材处理"])}
+          ${svgNode(430, 858, 210, 52, ["高风险/重复产品"], "exit")}
+          ${svgLine(115, 910, 115, 950, marker)}
+          ${svgNode(25, 955, 180, 52, ["批量上架测试"], "primary")}
+        </svg>
+      `;
+    }
+
+    function premiumPathDiagram() {
+      const marker = "arrow-premium";
+      return `
+        <svg class="path-svg" viewBox="0 0 760 1140" role="img" aria-label="精铺模式业务路径图">
+          ${svgDefs(marker)}
+          ${svgGrid(760, 1140)}
+          <text class="section-title" x="40" y="48">精铺模式业务路径</text>
+          <text class="section-subtitle" x="40" y="76">围绕目标类目做深度判断，最终形成是否立项的建议。</text>
+          ${svgNode(260, 108, 240, 58, ["目标类目/产品方向"], "primary")}
+          ${svgLine(380, 166, 380, 220, marker)}
+          ${svgNode(285, 225, 190, 58, ["市场机会分析"])}
+          ${svgLine(380, 283, 380, 337, marker)}
+          ${svgNode(260, 342, 240, 58, ["竞品 Listing 拆解"])}
+          ${svgLine(380, 400, 380, 454, marker)}
+          ${svgNode(250, 459, 260, 58, ["评论采集与词频分析"])}
+          ${svgLine(380, 517, 380, 571, marker)}
+          ${svgNode(295, 576, 170, 58, ["AI 评论洞察"])}
+          ${svgLine(380, 634, 380, 688, marker)}
+          ${svgNode(220, 693, 320, 68, ["用户痛点/购买动机", "差异化机会"])}
+          ${svgLine(380, 761, 380, 815, marker)}
+          ${svgNode(285, 820, 190, 58, ["供应链验证"])}
+          ${svgLine(380, 878, 380, 932, marker)}
+          ${svgNode(285, 937, 190, 58, ["利润测算"])}
+          ${svgLine(380, 995, 380, 1049, marker)}
+          ${svgNode(250, 1054, 260, 58, ["风险验证/立项建议"], "primary")}
+        </svg>
+      `;
+    }
+
+    function renderPathDiagram(mode) {
+      pathDiagram.innerHTML = mode === "wholesale" ? wholesalePathDiagram() : premiumPathDiagram();
+    }
+
+    function renderStep(mode, index) {
+      const step = solutionData[mode].steps[index];
+      stepDetail.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <h2 class="detail-title">${step.title}</h2>
+          </div>
+          <button class="question-button" type="button" data-question-button aria-label="查看交流问题" title="交流问题">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 1 1 4.9 2.3c-.9.5-1.5 1.2-1.5 2.2"></path><path d="M12 17h.01"></path></svg>
+          </button>
+        </div>
+        <p class="detail-purpose">${step.purpose}</p>
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h3>${icon(detailIcons["服务内容"])}服务内容</h3>
+            ${list(step.actions)}
+          </div>
+          <div class="detail-box">
+            <h3>${icon(detailIcons["分析方式"])}分析方式</h3>
+            ${list(step.tools)}
+          </div>
+          <div class="detail-box">
+            <h3>${icon(detailIcons["交付成果"])}交付成果</h3>
+            ${list(step.outputs)}
+          </div>
+        </div>
+        ${docLinks(step.docs)}
+      `;
+
+      [...stepList.querySelectorAll(".step-button")].forEach((button, buttonIndex) => {
+        button.classList.toggle("active", buttonIndex === index);
+      });
+
+      const questionButton = stepDetail.querySelector("[data-question-button]");
+      questionButton.addEventListener("click", () => openQuestions(mode, index));
+    }
+
+    function renderMode(mode) {
+      activeMode = mode;
+      activeStep = 0;
+      const data = solutionData[mode];
+
+      document.documentElement.style.setProperty("--accent", mode === "wholesale" ? "var(--cyan)" : "var(--blue)");
+      document.documentElement.style.setProperty("--accent-soft", mode === "wholesale" ? "rgba(33, 212, 232, .13)" : "rgba(91, 140, 255, .14)");
+      workspace.classList.remove("wholesale", "premium");
+      workspace.classList.add(data.className);
+
+      modeKicker.textContent = data.kicker;
+      modeTitle.textContent = data.title;
+      modeSummary.textContent = data.summary;
+
+      const diagnosisIcons = ["users", "alert", "route", "check"];
+      diagnosisGrid.innerHTML = data.diagnosis.map(([title, text], index) => `
+        <article class="metric-card">
+          <strong>${icon(diagnosisIcons[index])}${title}</strong>
+          <span>${text}</span>
+        </article>
+      `).join("");
+
+      const stepIcons = mode === "wholesale"
+        ? ["database", "truck", "calculator", "shield", "upload"]
+        : ["target", "chart", "message", "tag", "shield"];
+      stepList.innerHTML = data.steps.map((step, index) => `
+        <button class="step-button" type="button" data-step="${index}">
+          <span class="step-no">${iconSvgs[stepIcons[index]]}</span>
+          <span class="step-label">
+            <strong>${step.title}</strong>
+            <span>${step.short}</span>
+          </span>
+        </button>
+      `).join("");
+
+      stepList.querySelectorAll(".step-button").forEach(button => {
+        button.addEventListener("click", () => {
+          activeStep = Number(button.dataset.step);
+          renderStep(activeMode, activeStep);
+        });
+      });
+
+      const pilotIcons = ["clipboard", "route", "output"];
+      pilotCards.innerHTML = data.pilots.map(([title, items], index) => `
+        <article class="card">
+          <h3>${icon(pilotIcons[index])}${title}</h3>
+          ${list(items)}
+        </article>
+      `).join("");
+
+      renderPathDiagram(mode);
+      scriptBox.innerHTML = data.script;
+      footerNote.textContent = data.footer;
+
+      tabButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.mode === mode);
+      });
+
+      renderStep(mode, 0);
+    }
+
+    function enterMode(mode) {
+      chooser.classList.add("hidden");
+      workspace.classList.remove("hidden");
+      backButton.classList.remove("hidden");
+      renderMode(mode);
+      workspace.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.querySelectorAll(".mode-button").forEach(button => {
+      button.addEventListener("click", () => enterMode(button.dataset.mode));
+    });
+
+    tabButtons.forEach(button => {
+      button.addEventListener("click", () => renderMode(button.dataset.mode));
+    });
+
+    introQuestionButton.addEventListener("click", openIntroQuestions);
+
+    backButton.addEventListener("click", () => {
+      workspace.classList.add("hidden");
+      backButton.classList.add("hidden");
+      chooser.classList.remove("hidden");
+      chooser.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    questionModalClose.addEventListener("click", closeQuestions);
+    questionModal.addEventListener("click", event => {
+      if (event.target === questionModal) {
+        closeQuestions();
+      }
+    });
+    window.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !questionModal.classList.contains("hidden")) {
+        closeQuestions();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>领星 ERP 跨境业务全链路</title>
+<style>
+:root{color-scheme:light;--ink:#122b34;--muted:#4b6269;--line:#cfdddf;--paper:#fff;--page:#eef4f4;--deep:#102e37;--accent:#006455;--pale:#e7f5ef;--blue:#245b86;--blue-pale:#eaf3fb;--rust:#8c461e;--warm:#fff3e8;--focus:#086aa8}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.65 system-ui,"Microsoft YaHei",sans-serif}
+body,h1,h2,h3,h4,p,ol,ul,dl{margin:0}
+ol,ul{padding-inline-start:1.35rem}
+li+li{margin-top:.38rem}
+a{color:#005c64;text-underline-offset:.18em}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{width:min(1440px,calc(100% - 2rem));margin-inline:auto}
+.hero{background:var(--deep);color:white;padding:2.3rem 0 1.35rem}
+.hero h1{font-size:clamp(1.75rem,4vw,3.1rem);line-height:1.18;margin-bottom:.55rem}
+.hero p{color:#d2e8e8;max-width:68ch}
+.nav,.switches,.chips,.jump,.links,.filter,.pager{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.nav{margin-top:1.25rem}
+.btn,.nav button{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:.5rem .8rem;min-height:44px;text-align:left}
+.btn:hover,.station:hover,.index-item:hover{background:var(--pale);border-color:#78b7a6}
+.nav button{background:#203e47;border-color:#69848c;color:white}
+.nav [aria-pressed=true],.switches [aria-pressed=true],.pager [aria-current=true]{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}
+.nav [aria-pressed=true]{background:#dbf3eb;color:#004d3e;border-color:#dbf3eb}
+main{padding-block:1.25rem 2rem}
+.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(345px,1fr);gap:1rem;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2vw,1.35rem);min-width:0}
+.panel h2{font-size:clamp(1.27rem,2vw,1.65rem);line-height:1.3}
+.intro,.muted{color:var(--muted)}
+.intro{margin:.5rem 0 .9rem}
+.small{font-size:.9rem}
+.switches{margin-bottom:1rem}
+.flow-step{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.65rem;align-items:stretch;scroll-margin:1rem}
+.flow-rail{display:grid;grid-template-rows:auto 1fr;justify-items:center}
+.flow-rail b{background:var(--deep);color:#fff;border-radius:50%;display:grid;place-items:center;width:2rem;height:2rem;font-variant-numeric:tabular-nums}
+.flow-step:not(:last-child) .flow-rail::after{content:"";width:2px;min-height:.6rem;background:#a6c4c1}
+.flow-body{display:grid;gap:.6rem;padding-bottom:.6rem;min-width:0}
+.flow-body h3{font-size:clamp(1.08rem,1.5vw,1.2rem);line-height:1.4}
+.flow-body h4{font-size:.95rem;line-height:1.45;margin-bottom:.4rem}
+.phase{padding:.68rem;border:1px solid var(--line);border-radius:10px;background:#f7fafb;min-width:0}
+.chain{display:flex;align-items:stretch;flex-wrap:wrap;gap:.42rem}
+.chain>*{min-width:0}
+.chain-unit{display:flex;gap:.42rem;align-items:stretch;min-width:0;max-width:100%}
+.station{background:white;border:1px solid #b7c9ce;color:var(--ink);border-radius:8px;min-height:48px;padding:.42rem .65rem;text-align:left;line-height:1.35;overflow-wrap:anywhere}
+.station span{display:block;margin-top:.22rem;color:var(--muted);font-size:.875rem}
+.station[aria-current=true]{background:var(--pale);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.station[aria-current=true] span{font-weight:400}
+.arrow{align-self:center;color:var(--muted);font-weight:700}
+.gate{display:flex;gap:.38rem;align-items:baseline;padding:.3rem 0 .25rem;color:var(--muted);font-size:.87rem}
+.gate>span:first-child{color:var(--accent);font-weight:700;flex:none}
+.lanes{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:.65rem}
+.lanes.equal{grid-template-columns:repeat(2,minmax(0,1fr))}
+#delivery-lanes[data-route]:not([data-route=all]){grid-template-columns:1fr}
+.fba-path{background:var(--blue-pale);border-color:#bbd4e7;color:#193f5a}
+.fbm-path{background:var(--warm);border-color:#ead1be;color:#684125}
+.lane-blurb{margin-top:.45rem}
+.route-stock{display:grid;gap:.48rem}
+.checkpoint{display:grid;gap:.45rem;padding:.65rem .7rem;border:1px solid #afcec6;border-left:3px solid var(--accent);border-radius:8px;background:#eef7f3;min-width:0}
+.checkpoint h4{margin:0;color:#004d41}
+.checkpoint ul{margin:0}
+.checkpoint li+li{margin-top:.2rem}
+.fba-path .checkpoint{background:#fff;border-color:#bbd4e7;border-left-color:var(--blue);margin-bottom:.55rem}
+.fba-path .checkpoint h4{color:#193f5a}
+.follow{margin-top:.8rem;padding-top:.65rem;border-top:1px solid var(--line)}
+.follow h3{font-size:.95rem;margin-bottom:.4rem}
+.hint{background:var(--warm);border-left:3px solid #bf754c;padding:.68rem .8rem;border-radius:5px;color:#604027}
+.detail-head{display:flex;align-items:start;justify-content:space-between;gap:.5rem}
+.eyebrow{font-size:.9rem;color:var(--accent);font-weight:700}
+.stack{display:grid;gap:.9rem}
+.detail{scroll-margin:1rem;position:sticky;top:1rem;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);overflow:auto}
+.readout{padding:.75rem;border-radius:9px;background:#edf6f3}
+.readout dt{color:#005b4d}
+.detail h3,.case-card h3{font-size:1.08rem;margin-bottom:.3rem;line-height:1.4}
+.detail dl{display:grid;grid-template-columns:3.7em minmax(0,1fr);gap:.4rem .65rem}
+.detail dt{font-weight:700}
+.detail dd{margin:0;overflow-wrap:anywhere}
+.details-box{border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem}
+.detail-group{border-top:1px solid var(--line);padding-top:.35rem}
+.detail-group>summary{color:var(--accent);padding-bottom:.35rem}
+.detail-group[open]>summary{margin-bottom:.3rem}
+.detail-group .stack{gap:.5rem}
+summary{cursor:pointer;min-height:36px;padding-block:.2rem;font-weight:650}
+.tag{display:inline-block;border-radius:5px;background:var(--pale);color:#004e41;padding:.1rem .4rem;font-size:.875rem;font-weight:700}
+.track-grid{display:grid;grid-template-columns:minmax(180px,.65fr) minmax(0,1.4fr);gap:1rem;align-items:start}
+.time-list,.index-list{display:grid;gap:.55rem}
+.time-list{list-style:none;padding:0}
+.time-list li{position:relative;margin:0;border-left:2px solid #9db8ba;padding:.33rem 0 .45rem .65rem}
+.time-list li[aria-current=true]{border-color:var(--accent)}
+.time-list .btn{width:100%}
+.case-card{border-left:3px solid var(--accent);padding-left:1rem}
+.case-card p+p{margin-top:.4rem}
+.case-controls{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.case-controls .btn:disabled{cursor:default;opacity:.5}
+dialog{border:0;border-radius:14px;padding:0;background:var(--paper);color:var(--ink);width:min(44rem,calc(100% - 1rem));max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#102e3770}
+dialog .detail{position:static;border:0;max-height:none;overflow:visible}
+.filter{align-items:end;margin-bottom:1rem}
+.filter label{display:grid;gap:.25rem;min-width:10rem}
+.filter input,.filter select{border:1px solid #9db5ba;background:white;color:var(--ink);border-radius:8px;padding:.45rem .55rem;min-height:44px;width:100%}
+.filter label:first-child{flex:1 1 14rem}
+.index-item{border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:.55rem .75rem;text-align:left;min-height:44px;overflow-wrap:anywhere}
+.index-item .small{display:block}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{border-bottom:1px solid var(--line);padding:.55rem;vertical-align:top}
+footer{padding-block:.5rem 1.5rem;color:var(--muted)}
+footer details{border-top:1px solid var(--line);padding-top:.45rem}
+footer p{margin:.4rem 0}
+@media(max-width:980px){.workspace{grid-template-columns:1fr}.detail{position:static}#view-map>.map-detail{display:none}}
+@media(max-width:590px){.wrap{width:calc(100% - 1.2rem)}.hero{padding-top:1.55rem}.lanes,.lanes.equal,.track-grid{grid-template-columns:1fr}.flow-step{grid-template-columns:1.65rem minmax(0,1fr);gap:.55rem}.flow-rail b{width:1.65rem;height:1.65rem}.chain:not([data-parallel]){display:grid;gap:.35rem}.chain:not([data-parallel]) .chain-unit{display:grid;gap:.25rem}.chain:not([data-parallel]) .arrow{justify-self:center;transform:rotate(90deg)}.filter label{min-width:min(11rem,100%)}}
+@media print{.hero{background:white;color:black;padding:.3rem 0}.hero p{color:#222}.nav,.switches,.filter{display:none}.workspace{grid-template-columns:1fr}.panel,.phase{break-inside:avoid}.wrap{width:100%}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>领星 ERP 跨境业务全链路</h1>
+    <p>从一款桌面理线夹看懂商品、货、订单和资金如何在不同岗位间流转。</p>
+    <nav class="nav" aria-label="页面内容">
+      <button type="button" data-view="map" aria-controls="view-map" aria-pressed="true">全景流程图</button>
+      <button type="button" data-view="cases" aria-controls="view-cases" aria-pressed="false">跟一单看全程</button>
+      <button type="button" data-view="index" aria-controls="view-index" aria-pressed="false">ERP 功能明细</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <noscript><p class="hint">请在启用了 JavaScript 的浏览器中打开文件，展开流程与模块明细。</p></noscript>
+  <section id="view-map" class="workspace" aria-label="全景流程图">
+    <section class="panel" aria-labelledby="map-title">
+      <h2 id="map-title" tabindex="-1">业务流程图</h2>
+      <p class="intro">沿 6 个阶段往下看。选一个节点，先读它接到什么、交付什么。</p>
+      <div class="switches" id="route-buttons" role="group" aria-label="筛选履约路径">
+        <button type="button" class="btn" data-route="all" aria-pressed="true">全部路径</button>
+        <button type="button" class="btn" data-route="fba" aria-pressed="false">FBA 亚马逊配送</button>
+        <button type="button" class="btn" data-route="fbm" aria-pressed="false">FBM 卖家自发货</button>
+      </div>
+      <div class="flow">
+        <section class="flow-step" aria-labelledby="phase-1">
+          <div class="flow-rail" aria-hidden="true"><b>1</b></div>
+          <div class="flow-body">
+            <h3 id="phase-1">选站点、定履约方案与商品</h3>
+            <div class="chain" data-chain="strategy setup product"></div>
+            <div class="checkpoint">
+              <h4>首批采购前 · 评估是否值得做、是否能卖</h4>
+              <p class="small">确认站点、主体、类目和产品准入，评估履约、进出口责任和税务口径。规格、样品、单位成本和资金测算达到团队放行条件后，再向运营、采购交接。</p>
+            </div>
+            <p class="gate"><span aria-hidden="true">↓</span><span>用同一份商品主数据启动刊登和实物备货。</span></p>
+          </div>
+        </section>
+        <section class="flow-step" aria-labelledby="phase-2">
+          <div class="flow-rail" aria-hidden="true"><b>2</b></div>
+          <div class="flow-body">
+            <h3 id="phase-2">刊登准备与实物备货</h3>
+            <div class="lanes equal">
+              <section class="phase">
+                <h4>刊登线 · 确定商品与报价</h4>
+                <div class="chain" data-chain="listing"></div>
+                <p class="lane-blurb small muted">先判断是匹配现有 ASIN 添加报价，还是创建新商品页面，再核对 SKU、价格、变体与履约设置。</p>
+              </section>
+              <section class="phase">
+                <h4>备货线 · 准备合格实物</h4>
+                <div class="chain" data-chain="purchase warehouse"></div>
+                <p class="lane-blurb small muted">放行后，采购、生产与验收可和页面准备同时推进。到货后区分实收、合格和待处理数量。</p>
+              </section>
+            </div>
+            <div class="route-stock">
+              <section class="phase fba-path" data-path="fba">
+                <h4>FBA · 发货到亚马逊仓</h4>
+                <div class="checkpoint" aria-labelledby="fba-ready-title">
+                  <h4 id="fba-ready-title">FBA 检查点 · 创建货件前</h4>
+                  <ul class="small">
+                    <li><strong>刊登侧</strong>核对卖家 SKU、ASIN 和 FBA 配送设置，确认该商品可用于创建货件。</li>
+                    <li><strong>备货侧</strong>确认本次要发的商品和数量。交运前按实物复核装箱、件数与标签。</li>
+                  </ul>
+                </div>
+                <div class="chain" data-chain="fbaPlan logistics stock"></div>
+              </section>
+              <section class="phase fbm-path" data-path="fbm">
+                <h4>FBM · 在卖家履约仓备货</h4>
+                <div class="chain" data-chain="fbmRoute fbmStock"></div>
+                <p class="lane-blurb small">海外仓方案还需提前完成跨境运输、清关和入仓。国内直发方案需验证跨境包裹时效、追踪和退货安排。</p>
+              </section>
+            </div>
+            <section class="checkpoint" aria-labelledby="sale-ready-title">
+              <h4 id="sale-ready-title">共同检查点 · 正式开售前</h4>
+              <ul class="small">
+                <li><strong>买家视角</strong>在目标站点和配送地址核对自己的报价、子款、价格与配送承诺。页面存在、报价有效、可购买分别检查。</li>
+                <li><strong>履约视角</strong>FBA 核对 Amazon 可履约库存和前台承诺。FBM 核对自发货仓可承诺量、配送模板和处理时效。</li>
+              </ul>
+            </section>
+            <p class="gate"><span aria-hidden="true">↓</span><span>检查通过后承接订单，推广可按库存与预算独立安排。</span></p>
+          </div>
+        </section>
+        <section class="flow-step" aria-labelledby="phase-3">
+          <div class="flow-rail" aria-hidden="true"><b>3</b></div>
+          <div class="flow-body">
+            <h3 id="phase-3">开售验收、接单与持续运营</h3>
+            <div class="chain" data-chain="launch orders"></div>
+            <section class="phase">
+              <h4>运营分支 · 自然流量、广告和促销</h4>
+              <div class="chain" data-chain="growth"></div>
+              <p class="lane-blurb small muted">开售后即可承接自然订单。符合活动条件时，再按预算测试广告或促销。</p>
+            </section>
+            <p class="gate"><span aria-hidden="true">↓</span><span>按订单行、平台状态与履约渠道分流。FBM 待确认订单先挂起。</span></p>
+          </div>
+        </section>
+        <section class="flow-step" aria-labelledby="phase-4">
+          <div class="flow-rail" aria-hidden="true"><b>4</b></div>
+          <div class="flow-body">
+            <h3 id="phase-4">订单履约</h3>
+            <div class="lanes equal" id="delivery-lanes">
+              <section class="phase fba-path" data-path="fba"><h4>FBA · 亚马逊拣配</h4><div class="chain" data-chain="fbaDelivery"></div></section>
+              <section class="phase fbm-path" data-path="fbm"><h4>FBM · 卖家拣货交运</h4><div class="chain" data-chain="fbmDelivery"></div></section>
+            </div>
+            <p class="gate"><span aria-hidden="true">↓</span><span>发运、签收、交易、退款和打款是各自的记录，分别核对时间及状态。</span></p>
+          </div>
+        </section>
+        <section class="flow-step" aria-labelledby="phase-5">
+          <div class="flow-rail" aria-hidden="true"><b>5</b></div>
+          <div class="flow-body">
+            <h3 id="phase-5">结算对账与售后</h3>
+            <div class="lanes equal">
+              <section class="phase">
+                <h4>资金与核算 · 对订单及费用</h4>
+                <div class="chain" data-chain="finance"></div>
+                <p class="lane-blurb small muted">交易、费用和原始凭证为共同输入。回款对账、利润与税务按各自口径处理，可并行开展。</p>
+                <div class="chain" data-chain="profit tax" data-parallel></div>
+              </section>
+              <section class="phase">
+                <h4>售后分支 · 发生问题时处理</h4>
+                <div class="chain" data-chain="service"></div>
+                <p class="lane-blurb small muted">分别追踪退款、退回验级与赔偿。FBA 查平台归类，FBM 查卖家退货路径。</p>
+              </section>
+            </div>
+            <p class="gate"><span aria-hidden="true">↓</span><span>把销售、库存、售后和利润放在一起复盘。</span></p>
+          </div>
+        </section>
+        <section class="flow-step" aria-labelledby="phase-6">
+          <div class="flow-rail" aria-hidden="true"><b>6</b></div>
+          <div class="flow-body">
+            <h3 id="phase-6">复盘与补货</h3>
+            <div class="chain" data-chain="analysis restock" data-parallel></div>
+            <p class="gate"><span aria-hidden="true">↶</span><span>复盘反馈到产品、页面和投放。补货按库存预警和交期滚动触发，计划回到采购与物流。</span></p>
+          </div>
+        </section>
+      </div>
+      <section class="follow">
+        <h3>贯穿全程 · 合规巡检、运营工具与渠道扩展</h3>
+        <div class="chain" data-chain="compliance tools multi" data-parallel></div>
+      </section>
+    </section>
+    <section class="panel detail stack map-detail" id="stage-detail" aria-labelledby="stage-title"></section>
+    <dialog id="mobile-detail" aria-labelledby="stage-title"></dialog>
+  </section>
+  <section id="view-cases" class="panel stack" aria-labelledby="cases-title" hidden>
+    <div><h2 id="cases-title" tabindex="-1">跟一单看全程</h2><p class="intro">沿业务事件追踪同一规格、货件、订单或售后记录。案例中的数字、编号与时效用于练习。</p></div>
+    <div class="switches" id="case-switches" role="group" aria-label="选择业务案例"></div>
+    <div class="track-grid">
+      <details id="case-outline" open><summary>案例步骤目录</summary><ol class="time-list" id="case-events" aria-label="案例业务事件"></ol></details>
+      <article class="case-card stack" id="case-detail" aria-live="polite"></article>
+    </div>
+  </section>
+  <section id="view-index" class="panel stack" aria-labelledby="index-title" hidden>
+    <div><h2 id="index-title" tabindex="-1">ERP 功能明细</h2><p class="intro">查找接口与 RPA 盘点的原始场景名称，点击结果可回到它所在的业务环节。</p></div>
+    <div class="filter">
+      <label>搜索场景 <input id="search" type="search" autocomplete="off" placeholder="例如 采购单、Shipment、结算"></label>
+      <label>模块 <select id="module-filter"><option value="">全部模块</option></select></label>
+      <label>类型 <select id="kind-filter"><option value="">全部类型</option><option value="C">数据采集</option><option value="A">业务动作</option></select></label>
+    </div>
+    <p id="index-count" class="muted" role="status"></p>
+    <div class="index-list" id="index-list"></div>
+    <div class="pager" id="index-pages" aria-label="明细分页"></div>
+  </section>
+</main>
+<footer class="wrap small">
+  <details>
+    <summary>资料来源与覆盖范围</summary>
+    <p>主线以亚马逊第三方卖家 Seller Central 业务为例，Temu 等渠道为扩展支线。图中的交接与验收属于运营工作法。平台资格、费用、时效和政策按目标站点及账号当前状态核对。</p>
+    <p>219 条明细采用 2026 年 11 月 27 日的盘点快照，涵盖 16 个模块、118 条数据采集和 101 条业务动作。明细沿用盘点原名。节点内分别列出相关领星功能文档及可用的亚马逊规则参考。</p>
+    <div class="links"><a href="https://www.lingxing.com/help/index" target="_blank" rel="noopener noreferrer">领星帮助中心</a><a href="https://l2636573915-art.github.io/muqiao/reports/lingxing-rpa/" target="_blank" rel="noopener noreferrer">领星接口与 RPA 模块盘点</a><a href="https://l2636573915-art.github.io/muqiao/reports/amazon-crossborder-practice/" target="_blank" rel="noopener noreferrer">亚马逊跨境入门练习</a></div>
+  </details>
+</footer>
+<script type="text/plain" id="inventory">
+@订单
+CP|订单_AllOrders订单全量报表
+CN|订单_ArchivedOrders归档订单报表
+CP|订单_FBMOrders自发货订单报表
+CQ|订单_UnshippedOrders未发货订单报表
+CQ|订单_PendingOrders待处理订单报表
+CN|订单_OrdersPII受限XML订单报表
+CN|订单_XMLAllOrdersXML订单全量报表
+AF|创建多渠道订单_亚马逊
+AF|提交标发_自发货订单
+AF|导入面单_自发货订单
+AF|更新订单备注_平台订单
+AF|确认发货_VC订单
+@库存
+CP|库存_FBA库存状况报告
+CP|库存_ManageFBA库存报告
+CP|库存_库存分类账明细视图
+CF|库存_库存分类账汇总视图
+CN|库存_补货建议报告Restock
+CP|库存_滞留库存报告Stranded
+CN|库存_BulkFix滞留库存加载器
+CP|库存_移除订单详情RemovalOrderDetail
+CF|库存_移除货件详情RemovalShipmentDetail
+CP|库存_月度仓储费报告
+CP|库存_长期仓储费报告
+CF|库存_预留库存报告Reserved
+CP|库存_建议移除报告RecommendedRemoval
+CP|库存_多国库存报告MultiCountry
+CP|库存_AFN亚马逊库存报告
+CF|库存_每日库存历史DailyInventory
+CF|库存_AWD库存
+CF|库存_FBA实时库存API
+CQ|库存_FBA容量限制CapacityMonitor
+CQ|库存_CapacityManager容量管理器
+CQ|库存_IPI库存绩效指数
+CN|库存_需求预测下载DemandForecast
+@仓库
+AF|添加入库单_本地仓
+AF|添加出库单_本地仓
+AF|创建调拨单_本地仓
+AQ|创建盘点单_本地仓
+AF|创建调整单_数量调整
+AF|创建收货单_采购收货
+AF|创建备货单_海外仓
+AF|备货单发货_海外仓
+AF|配对库存_海外仓SKU
+AF|生成装箱任务_装箱管理
+@FBA
+AF|创建发货计划_FBA仓
+AF|创建备货计划_海外仓
+AF|创建发货单_FBA
+AF|发货单发货_FBA
+AF|创建STA任务_FBA货件
+AF|提交装箱信息_FBA货件
+AF|提交配送服务_FBA货件
+AF|上传货件跟踪号_FBA货件
+AF|创建AWD入库任务_AWD仓
+AQ|创建移除订单_FBA库存
+AN|申请扩容_FBA库容
+AN|匹配_发货贴标
+@发货
+CP|发货_FulfilledShipmentsFBA发货明细报表
+CN|发货_EasyShipEasyShip配送单据报表
+CN|发货_EasyShip揽收状态报表
+CF|发货_MCF多渠道配送订单报表
+CN|发货_FBACostReport海关申报PDF
+AF|截单_销售出库单
+@物流
+CF|物流_物流追踪看板追踪记录
+CF|物流_自发货订单管理列表
+CN|物流_EndOfDayForms发货尾单报表
+AF|回填运单号_物流下单
+AF|维护头程物流_物流商渠道
+AF|确认对账_FBM物流账单
+AN|处理_POD回传
+@采购
+AF|创建采购计划_标准
+AF|创建采购单_标准
+AF|创建采购退货单_标准
+AF|维护供应商_采购
+@多平台
+AF|创建订单_多平台直挂
+AF|快速出库_多平台订单
+AF|审核发货_多平台订单
+AF|配对商品_多平台
+AF|发货单发货_多平台平台仓
+AQ|修改库存_多平台Listing
+AF|解密地址_Temu订单
+@产品Listing
+CP|产品Listing_AllListings全量Listing报表
+CP|产品Listing_ActiveInactiveListings报表
+CQ|产品Listing_SuppressedListings压制报表
+CN|产品Listing_Listing质量报表
+CF|产品Listing_Listing问题Issues查询
+CN|产品Listing_商品目录Catalogue
+CN|产品Listing_品牌APlus与图片
+CP|产品Listing_BrowseTreeGuide类目树
+CN|产品Listing_仅肉眼选品机会页
+CN|产品Listing_仅肉眼自动定价页
+CN|产品Listing_类目受限与销售申请
+AF|上传Listing_商品刊登
+AF|批量改价_Listing售价
+AF|修改FBM库存_自发货Listing
+AF|新增产品_本地产品
+AF|配对产品_Listing配对
+AN|申请解限_类目Gating
+AN|设置规则_自动调价
+AN|监控_竞对链接与价格
+AN|匹配_竞品商品
+AN|质检_Listing合规
+AN|导入_多站点价格扩展
+AN|提交_GPSR合规
+@广告
+CP|广告_SP广告活动报表
+CP|广告_SP广告位报表
+CP|广告_SP广告组报表
+CP|广告_SP关键词与商品定向报表
+CP|广告_SP广告商品报表
+CP|广告_SP已购买商品报表
+CP|广告_SP用户搜索词报表
+CN|广告_SP总流量与无效流量报表
+CP|广告_SB广告活动报表
+CP|广告_SB广告位报表
+CP|广告_SB广告组报表
+CP|广告_SB广告创意报表
+CP|广告_SB关键词与定向报表
+CP|广告_SB用户搜索词报表
+CP|广告_SB已购买商品报表
+CN|广告_SB总流量与无效流量报表
+CP|广告_SD广告活动报表
+CP|广告_SD广告组报表
+CP|广告_SD广告商品报表
+CP|广告_SD商品定位报表
+CP|广告_SD已购买商品报表
+CP|广告_SD匹配的目标报表
+CN|广告_SD总流量与无效流量报表
+CP|广告_SP小时数据报表
+CP|广告_SB小时数据报表
+CP|广告_SD小时数据报表
+CP|广告_DSP订单层级报表
+CN|广告_Attribution归因报表
+CN|广告_广告发票与税费文档
+CQ|广告_Bulksheets批量操作表
+CF|广告_广告活动与报告API数据
+CN|广告_仅肉眼品牌工具页
+AF|创建广告活动_SP
+AF|创建广告_SP
+AF|修改广告活动_SP
+AF|添加关键词_SP
+AF|归档否定投放_SP
+AN|报名_Vine计划
+AN|创建实验_AB测试
+AN|创建优惠券_Coupon
+AN|创建促销_ManagePromotions
+AN|报名秒杀_Deals
+AN|建设页面_品牌旗舰店
+AN|监控_广告投放异常
+AN|抓取_关键词广告位置
+AN|监控_关键词搜索排名
+AN|生成_广告周报
+AN|加入_新品捡漏广告
+AN|管理_广告规则自动化
+AN|执行_广告否定暂停
+@业务报告
+CF|业务报告_SalesAndTrafficByDate销售流量日报
+CF|业务报告_DetailPageSalesByASIN详情页销售流量
+CP|业务报告_SQP搜索词表现报告
+CN|业务报告_CustomAnalytics自定义分析导出
+CP|业务报告_SKUEconomics经济核算报表
+CP|业务报告_逐ASIN页面浏览量
+AQ|创建导出报告_业务报告
+@财务
+CF|财务_结算FlatFileV2
+CP|财务_TransactionView交易视图
+CP|财务_日期区间交易报表
+CQ|财务_日期区间汇总报表PDF
+CQ|财务_延期交易报表
+CN|财务_卖家费用发票CSV
+CP|财务_余额与准备金
+CP|财务_打款与预期打款
+CF|财务_逐SKU佣金预估
+CQ|财务_仅肉眼旧结算重取
+CQ|财务_仅肉眼放款Lending
+AF|创建费用单_其他费用
+AF|重算利润报表_财务
+AN|采集_多账号月结资料
+AN|对账_平台ERP资金流水
+AN|核销_应收应付
+AN|导入_财务凭证
+AN|处理_多来源财务报表
+AN|截图_结算一览存证
+@税务
+CF|税务_VAT交易报表AVTR
+CF|税务_VAT计算报表
+CN|税务_VAT发票数据报表
+CN|税务_AmazonVAT发票PDF
+CN|税务_仅肉眼税务文件库
+AN|配置税务_TaxSettings
+AN|整理_VAT申报资料
+@绩效
+CP|绩效_Feedback评价报告负面中性
+CP|绩效_买家之声VoC下载
+CQ|绩效_仅肉眼账户健康逐条违规
+CN|绩效_仅肉眼监管合规页
+CF|绩效_绩效通知收件箱
+CQ|绩效_逐ASIN评论主题
+CN|绩效_仅肉眼后台设置页
+AN|申诉_账号健康
+AN|上传合规文件_法规合规
+AN|配置权限_子账号
+AN|设置通知_偏好路由
+AN|授权应用_第三方应用
+AN|删除_Feedback差评
+AN|巡检_店铺绩效
+@退货赔偿
+CF|退货赔偿_FBA客户退货报表
+CP|退货赔偿_FBM自发货退货报表
+CF|退货赔偿_FBA赔偿报表
+CF|退货赔偿_FBA换货订单报表
+CQ|退货赔偿_仅肉眼AtoZ索赔管理页
+CQ|退货赔偿_仅肉眼信用卡拒付管理页
+CQ|退货赔偿_仅肉眼SAFET索赔管理页
+AF|创建退款_销售订单
+AN|提交索赔回诉_SAFE-T
+AN|申诉索赔_AtoZ
+AN|申诉拒付_信用卡拒付
+AN|索赔_FBA丢货
+AN|申诉_SKU重测赔偿
+@客服
+CQ|客服_仅肉眼买家消息页
+CN|客服_卖家支持工单
+AQ|创建售后工单_客服
+AN|回复买家消息_站内信
+AN|创建工单_卖家支持
+AN|邀评_售后评论请求
+</script>
+<script type="text/plain" id="stage-data">
+strategy|选站点与履约方案|市场、主体与资金|先确定在哪卖、货怎么到买家手上、现金要垫多久。|负责人、运营、供应链、财税|需求和价格带、可用经营主体、各路线估时和成本、预计峰值资金占用|目标站点、履约方案、责任人与进入条件，附首批预算和复核项|站点、经营主体、库存存放地、发货地、目的国、币种、承诺时效|在同一站点比较需求、竞争、风险与落地费用 // 选 FBA、海外仓自发货或跨境直发，估时至可售或签收 // 与专业方核定进口、税务、产品合规与退货安排 // 测算首批货款、渠道费用、打款时差和应急缓冲|选择海外仓之后可能改变税务或进口责任。先明确实际存货地、进口主体和费用承担，再签渠道或下大单。||
+setup|店铺开通与 ERP 配置|平台资质、授权与数据|先确认平台账号能经营，再让各岗位读到可信数据。|店铺管理员、运营、财务|经营主体、收款信息、目标站点、岗位权限和商品仓库资料|已验证的后台账户、ERP 数据连接、基础设置与权限|店铺、站点、时区、币种、仓库、SKU、同步时间|按平台要求完成账号、收款及必要验证 // 按最小工作权限配置账号及 ERP 店铺授权，按需接广告和邮箱 // 统一时区、币种、仓库与成本口径 // 抽查平台与 ERP 的订单、库存及费用样本|ERP 同步成功说明数据接入，不代表类目获准、报价活跃或收款配置完成。报表缺数时查授权、时间窗、同步延迟和源报表。||systemInitialization:系统初始化,1minuseLX:快速上手领星
+product|选品与商品档案|样品验证、商品准入|什么值得卖，哪些条件要在投入前确认？|选品、产品、合规、采购|目标人群和用途、竞品、评论、样品、售价假设、产品准入与成本|立项结论、规格版本、验收标准、首批数量上限和目标成本|内部 SKU、品牌、型号、规格、包装单位、件数、尺寸、材质、版本|按同站点同用途比较销量信号、价格和评价 // 验证样品和真实使用条件，随类别查知识产权、监管及平台限制 // 试算单套落地成本、退款及广告的保守情景 // 给独立包装或规格分配可追踪 SKU，并向采购和刊登发同一版本|“10 个理线夹一套”是销售单位，物流箱规可装多套。把“个、套、箱”的换算写进主数据，避免价格和数量错位。||NewProducts:新品开发,productManage:产品管理,1688Product:1688 商品配对
+listing|创建 Listing|目录商品、卖家报价、履约|谁决定商品页面，卖家要配置哪些报价信息？|运营、内容、设计、合规|实际商品属性、站点类目、产品标识、证明材料、图片和报价方案|正确的目录关联与卖家报价，FBA 还需把可用于建货件的 SKU 交仓库|店铺、市场、店铺 SKU、ASIN、商品编码、子体、售价、履约渠道|在目标站点搜同一商品，按品牌、型号和包装数量核对是否可匹配已有 ASIN // 目录无匹配项时按类目字段和适用的商品标识或获批豁免创建 // 只使用符合类目规则的变体，把子体、卖家 SKU、页面与实物逐一对齐 // 配置报价和配送，检查处理结果、抑制或限制、以及前台自己的报价|页面上出现购买按钮可能卖的是另一位卖家的报价。切换到自己的报价和目标配送地址，检查价格、配送承诺及可购买状态。|产品Listing|listing1:Listing
+purchase|采购备货|供应商、规格与批次|何时下单，怎样让验收和实际成本有依据？|采购、供应商、质检、计划|已放行的规格版本、需求、包装单位、成本、起订量和交期目标|已确认采购单、交货计划、质检条款、批次追踪及付款计划|采购单号、供应商、SKU、单位换算、批次、税费、贸易条款、付款节点|对齐套与箱的报价口径，确认成本与交货责任 // 确认样品与量产版本，定义抽检、缺件和返工处置 // 发出采购单并确认分批交期与付款节点 // 跟进生产和交货，把变更同步仓库、运营与财务|工厂临时把 10 件装换成 12 件装时，隔离变更批次。重新核算成本，核对刊登与编码是否要变更，再安排验收。|采购|purchasingManagement:采购管理,Procurementdocking1688:1688 下单
+warehouse|收货与仓库|实收、质检和库存状态|从采购单到可用于发货的库存，中间要过哪些状态？|仓库、质检、供应商、采购|采购单、发货通知、到货单、质检与标签规则|合格入库、隔离、退货或返工记录，以及可用于调拨和装箱的数量|采购单号、收货单号、SKU、批次、库位、实收量、合格量、冻结量|核对实收、跨批次差异和箱套换算 // 按规则验数量、外观、规格、件数和标签 // 合格入库，异常隔离并留证 // 按后续计划占用、调拨或发出，必要时盘点和回冲|收货 300 套，其中 290 套合格、10 套包装破损。收货单显示已收 300，库存承诺只按合格且未占用的数量计算。|仓库|warehouseList:仓库列表,Receivingadd:扫码收货,Overseaswarehouse:海外仓备货单
+fbaPlan|创建 FBA 货件|Send to Amazon、装箱与标识|哪个商品能发，货件怎样与实际箱件对应？|FBA 运营、仓库、物流|目标站点可用于发货的 FBA SKU、对应 ASIN、计划发量、发货地址、包装准备条件|可执行的货件、分仓或目的地、箱件和标签、交运及追踪要求|货件编号、卖家 SKU、ASIN、适用商品条码、箱标、发货地址、目的地|在 Send to Amazon 或适用流程选择可用的 FBA SKU，处理资格或危品审核 // 录入发量和包装信息，确认分仓、方式和适用费用 // 按后台要求检查商品条码、预处理、箱标、实物数量与装箱信息 // 按渠道保留交接证据并回填所需追踪|建立货件的商品资格与买家前台可购买状态分别检查。找不到 SKU 时先核对站点、FBA 设置和审核结果。装箱与申报不符时先修正，再交运。|FBA|fbaShippingProcess:FBA 发货流程
+logistics|头程与清关|承运交接、申报、签收|货怎样合规到目的地，何时才可能可售？|物流、货代、报关代理、供应链、财务|货件或海外仓入库计划、箱单、商业发票、路线、责任分工|交运和清关记录、目的仓签收、预计可售日更新与费用依据|物流单号、货件号、箱号、追踪号、申报单据、贸易条款、费用币种|按同口径比较首尾段、附加费和到可售周期 // 发运前明确出口与进口主体、申报责任及适用的税费安排 // 跟踪承运、清关、预约、派送和箱级签收 // 匹配运费与相关凭证，更新预计接收和可售日期|承运商签收证明只说明交付到指定地点。若平台未接收，先按货件、箱号、签收记录与接收进度查差异，再决定是否发起调查。|物流|Freighttrial:运费试算,Firstleglogistics:头程物流单,FBA:物流渠道
+stock|FBA 接收与库存|货件进度、库存快照|货到仓以后，哪些数量能用于开售或补货？|FBA 运营、库存计划、财务|货件发出量、箱级签收与平台接收、站点库存和前台承诺|按货件的接收差异、按 SKU 的库存状态、预计可售和风险预警|站点、货件号、SKU、时间、已接收、可履约、在途、预留、不可售|逐货件核对发出、签收、接收及待调查差异 // 用同一时点的平台数据看可履约、在途、预留和不可售等口径 // 区分正常调拨、预留、停售滞留、库龄及移除 // 核对前台配送承诺，按后台资格与窗口处理差异|货件已接收 290 套和某时点可履约 270 套是两类记录。用库存报告追查余量状态，跨货件或已发生出单时避免简单相减归因。|库存|fbaShippingProcess:FBA 发货流程,replenishmentAadvice:补货建议
+fbmRoute|FBM 发货地与运输配置|海外仓预置或跨境直发|海外仓和国内直发的跨境运输分别发生在什么时候？|物流、仓库、卖家运营、财税|候选仓、商品与箱规、目的站点、线路、时效、申报和退货要求|按实际发货地验证的承运服务、费用、申报责任、退货路径及准入结果|发货国家、履约仓、服务区域、物流服务、处理时效、到货承诺、退货地|海外仓方案先按实际线路发批量库存、办理适用申报并在目的仓验收 // 国内直发方案先验证出单后可使用的跨境包裹线路、物流追踪及送达时效 // 按站点和路线确认退货与清关责任 // 用目标邮编及样单验证首尾段时效和费用，作为配送模板依据|海外仓运单签收后仍需等仓库验收与库存同步。国内直发的包裹运输发生在出单后，开售前先核实它能兑现配送承诺。|物流,仓库|Overseaswarehouse:海外仓备货单,Freighttrial:运费试算
+fbmStock|自发货仓备货|仓库映射、占用与可承诺量|卖家履约时，用哪一处库存和配送能力承诺给买家？|卖家运营、仓库、跨境物流|已验证的履约路线、合格品库存、店铺仓库映射、配送与实际时效|渠道可承诺量、库存同步规则、配送模板及退货路径|SKU、店铺、发货地、仓库、合格量、占用、冻结、缓冲、同步时点|核对发货仓与商品规格 // 配对店铺与仓库 SKU，按仓和渠道建立独立或共享库存规则 // 从合格可用量扣除未反映的占用及缓冲，避免重复扣减 // 验证目标邮编运费、配送时效、截单和退货安排|最后 3 套共享库存同步给两个店铺会超卖。采用统一占用或渠道配额，并在同步失败时有降量或暂停接单的处理方式。|仓库,库存|warehouseList:仓库列表,Overseaswarehouse:海外仓备货单
+launch|开售验收|买家视角与履约承诺|页面、自己的报价、库存和配送能否同时成立？|店铺运营、库存计划、客服|目录与报价状态、SKU 对应关系、站点库存、配送承诺、售后配置|按站点和子体记录的开售验收结果、未通过项、责任人与复查时间|站点、子 ASIN、卖家 SKU、卖家报价、价格、履约渠道、目标邮编、验收时间|在后台确认自己报价有效，核对变体和限制状态 // 用目标站点与配送地址查看自己的报价、实际选择的子款和配送承诺 // FBA 核对可履约库存，FBM 核对可承诺量和履约能力 // 记录无库存、页面抑制、配送受限等异常并指定复查人|亚马逊页面显示有货但对应另一卖家时，不能作为自己的开售验收证据。以下单前看到的卖家、子体、价格和配送承诺共同判断。||listing1:Listing,OrderMmanagement:订单管理
+growth|广告、促销与自然流量|归因、漏斗、贡献|什么流量带来可持续订单，什么时候适合放量？|运营、广告、财务|开售验收、可承接库存、预算、目标词、费用口径与活动资格|分渠道的流量、转化、归因销售、投放成本和复查计划|活动ID、搜索词、SKU或ASIN、日期、归因窗口、预算、贡献|检查商品可售与相应投放或促销资格 // 分开监控展示、点击、转化和总销量，调整前设复查时间 // ACOS 用广告花费除广告归因销售额，分母为零时标无法计算 // 对照成本、退款、归因窗口和库存缺口，选择调词、页面或预算|$24 广告费除以 $64 归因销售，ACOS 为 37.5%。判断是否放量还要看商品贡献、实际样本与库存。归因销售按报表口径处理，避免和总销售相加。|广告|guanggao:广告策略,Dashboard:广告仪表盘,promotionActivity:促销活动
+orders|成交与订单同步|订单行、状态、渠道|哪些订单能履约，哪些只应追踪或拦截？|销售运营、系统、履约团队|平台订单与订单行、履约渠道、订单变动、SKU映射和承诺时间|可处理单、待处理或取消队列及与包裹的关联|平台、店铺、站点、订单号、订单行ID、SKU、渠道、状态、承诺发货日|按平台店铺及订单行幂等更新，保留状态时间 // FBM 的 Pending 单挂起，进入可处理状态后再发运 // FBA 由平台履约，卖家监控；FBM 创建合法的履约任务 // 订单拆包或取消时，核对每一订单行和实际交运结果|买家发消息要求在 Pending 时先寄出，仍按卖家后台订单状态判断，待平台允许处理后才执行发货。|订单|OrderMmanagement:订单管理
+fbaDelivery|FBA 订单配送|平台履约与异常跟进|亚马逊负责拣配后，卖家核对哪些结果？|亚马逊履约、店铺运营、客服、财务|已下单商品及数量、FBA 履约状态和平台可见的物流事件|已发运、取消、退回等记录以及需进一步核查的异常|站点、订单及订单行、FBA 渠道、发运 ID、状态与时间、费用|监控订单行与亚马逊发运事件 // 分开核对部分发运、取消、未送达和后续退货 // 通过 FBA 报表及后台处理可见异常，保留相关证据 // 将实际订单、费用和售后记录交运营与财务|FBA 已发运、签收以及款项可转出是三个状态。数据不同步或部分包裹未发时，按订单行与事件分别跟踪。|发货|OrderMmanagement:订单管理,fbaShippingProcess:FBA 发货流程
+fbmDelivery|FBM 自发货|占用、拣包、交运与确认|卖家将订单正确交给承运商，怎样复核履约成功？|卖家仓库、承运商、运营|可处理订单、平台授权访问的收货资料、库存、配送及发货承诺|真实交运记录、平台发货确认、有效追踪和异常报告|订单行、包裹、出库单、发货地、承运服务、追踪号、交运时间|确认订单可发与未取消，按订单行占用并复核 SKU // 打印与校验面单，保留拆包和箱件映射 // 实际交接承运后按渠道要求确认发货，检查是否回传成功 // 监控揽收扫描、有效追踪、晚发与送达异常|打单后收到取消时先查包裹是否已交运。未交运且取消已生效则拦截并释放占用。已交运时按平台适用的售后或拦截流程处理。|发货,物流|OrderMmanagement:订单管理
+service|客服、退货与赔偿|退款、实物、赔偿分开追踪|发生售后时，分别影响库存、交易和什么责任方？|亚马逊客服与仓库、卖家客服与退货仓、财务|订单行、买家反馈、退货和退款记录、发运证明、平台政策|退货原因与验级、已确认退款与赔偿、改进事项和复查节点|订单ID、售后单、退款交易ID、退回追踪、库存处置、赔偿记录|按渠道与责任归属处理，FBA 查平台售后与验级，FBM 管理退货及验收 // 分开追踪退款、实物退回和库存处置 // 区分赔偿自动处理、待核查或可申请的情形，查适用资格和申诉窗口 // 把交易交财务，对重复退货原因做商品、详情页或履约整改|先退款后到仓、无需退回、退回后判不可售，都可能发生。对 FBA 查平台处置，FBM 按适用政策结合实物验收。只在满足条件时增加可售量。|客服,退货赔偿|Aftersalesmail:售后邮件,RMA:RMA 管理
+finance|平台结算与到账|已入账、递延／暂留、转账|为什么销售、平台转出与银行实收数不同？|财务、收款负责人|Seller Central 交易明细、付款汇总、递延或暂留记录、收款渠道流水|按币种对清的起止余额、未转出余额、支付差异与处理人|站点、币种、订单或交易ID、交易日、释放日、付款期、转账ID、价值日|按同站点币种核对期初与本期交易、退款、费用、补偿和调整 // 按平台当前报表核对递延、可转出余额和暂留，避免重复扣同一笔款 // 用付款记录核对何时及多少转出 // 匹配收款工具或银行实收、到账日期、汇差和实际费用|假设期初为零、同币种且无其他调整，本期净活动 $560 中仍有 $30 未可转出，平台转出 $530。若收款流水另列 $3 手续费，实际入账 $527。|财务|jiesuanzhongxin:如何算清亚马逊回款,SettlementCenter:亚马逊结算中心,receiveAccount:收款工具集成
+profit|单位贡献与经营利润|净销售、已售成本、费用分摊|某 SKU 的贡献来自哪里，费用有没有被重复扣？|财务、运营负责人|订单净销售和退款、已售数量和库存成本、平台、物流、广告及售后费用|约定口径的 SKU 单位贡献、期间经营分析与口径表|SKU、站点、期间、数量、货币、成本批次、费用归属与分摊规则|明确净销售是否扣退款、折扣及代收税款口径 // 依采用的会计政策匹配已售商品与落地成本，避免把整批采购款直接计为当期销售成本 // 分开列已计入结算的费用、尚需匹配的费用和经营分摊，避免重复扣减 // 区分 SKU 贡献、公司经营利润和实际现金流|示例售价 $16、单位商品成本 $3、头程分摊 $2、平台和配送 $5、广告分摊 $2，按本例口径贡献 $4。退款、仓储或固定费另按实际纳入适当层级。|财务|ProfitStatementnew:利润核算详解,PerformanceStatementnew:业绩报表
+tax|税务核对与存证|主体、进口、刊登与申报证据|哪些税务条件要在发货前确认，哪些资料要持续归档？|财务、税务顾问、合规、报关代理|主体和账号、发货与库存所在国、销售地、交易、退款、税务报表及票据|经核定的税务和进口责任、期间凭证、申报资料与待核事项|主体、店铺、库存地、目的地、税号、税期、申报单、发票号|选站与确定仓网时先核定适用税务、进口与注册义务 // 发运前准备适用的贸易、清关及发票资料 // 经营中按纳税主体、口径、期间和币种归档 // 区分交易、发票、打款日期，按当地规则复核申报|平台代扣代缴某项税不自动覆盖进口或存货所在地义务。变更仓网或销售地时，让财税人员重新确认责任。|税务|SettlementCenter:结算记录参考
+analysis|统计、复盘与 BI|指标口径、诊断和闭环|销量、流量、库存和利润一起看，能定位哪个问题？|运营负责人、BI、财务、采购计划|平台和 ERP 的订单、流量、广告、库存、退货和费用数据|有证据的影响因素、动作、负责人、对照窗口与复查时间|站点、店铺、SKU与ASIN、报表粒度、期间、币种、归因和数据更新时间|先定义问题与粒度，避免把订单行、包裹和交易直接多对多相加 // 给销量、退款率、可履约库存和贡献明确分子分母与日期窗口 // 按渠道、SKU、阶段排查价格、流量、转化、成本及断货 // 指定动作和复查日期，记录异常数据限制|销量多 10 套，按假设多 $60 广告前贡献，广告多花 $100。先核对归因滞后、推广商品和真实单位成本，再决定投放调整。|业务报告|manageBoard:销售看板,productExpressionNew:产品表现,AssociationAnalysis:BI 关联数据,Dataanalysisd:BI 数据分析
+restock|预测与滚动补货|库存位置、到货时间、资金约束|会在哪天断货，哪一批货能覆盖缺口？|计划、运营、采购、物流、财务|按SKU和仓网的销量预测、可售库存、已确认供给、到可售前置期、资金和容量|按时间的缺货预警、补货量和下单时点、渠道与备选方案|SKU、渠道仓、现货、占用、采购批次、货件、预计可售日、最小批量、库容|用有货日销、季节性和已计划促销校准需求，设置备货缓冲 // 分日模拟可售消耗与各批到货，按批次去重采购在途和货件在途 // 估算需求加缓冲与有效供给的差额，评价首个缺口和库容 // 按现金、起订量和物流条件决定分批、加急、调整投放或暂停销售|可售 80 套、预计日销 8 套，约支撑 10 个完整销售日。第 14 日初才转可售会留下第 11–13 日缺口，单纯看总在途会漏掉这段风险。|库存|buhuocelue:如何制定科学的补货策略,replenishmentAadvice:补货建议
+compliance|账号健康与产品合规|准入、持续监控、整改|哪些问题会影响商品、发货资格或账户经营？|账号负责人、合规、运营、客服|类目资格、商品及素材权属、政策、通知、绩效与买家反馈|放行或整改判断、适用范围、责任人、截止期、原始证据及状态复查|站点、类目、ASIN、SKU、工单、通知ID、责任人与期限|在采购、刊登和发运前分别查适用资格与文档 // 经营期监控账号健康、关键履约绩效和合规通知 // 按目标站点的规则和期限响应，汇总材料及实际整改 // 复核后台状态并确认相关报价、库存或回款是否受影响|发现合规资料不足时先锁定受影响站点、子体和材料要求，再安排补证及复查。合同、承运与售价不能替代合规资格。|绩效|systemInitialization:系统权限参考
+tools|运营工具与验证|竞品、评价、内容复核|如何把工具输出变成能验证的运营动作？|选品、内容运营、广告、产品|同类商品、公开评价、真实商品资料、站点和时间范围|可追溯的证据、假设、可复查素材及验证结论|ASIN、站点、时间范围、SKU版本、采集来源、验证动作|明确样本与站点，并区分竞品推算量和平台真实数据 // 对评论做用途、规格、破损等分类，保留样本与限制 // 用真实实测与内部退货证据验证文案或产品调整 // 核对工具生成内容的商品真实性及素材授权|一批差评说尺寸小，先辨认是页面没有讲清楚，还是产品实际不适用。分别验证后选择补图、修改规格或独立开发新款。||Competitorsmonitor:竞品监控,ChatGPTReviewAnalysis:评论分析,ChatGPT1:文案工具
+multi|多平台渠道扩展|渠道映射、共享库存与账单|同款商品上多个平台时，什么可共用、什么需分开处理？|多平台运营、仓库、财务|各平台店铺标识、ERP主数据、履约仓、平台规则和渠道价格|分渠道报价与订单路由、可承诺库存、渠道账单和异常|平台、站点、店铺、渠道SKU、ERP SKU、订单行、仓、合同和币种|按渠道核对资质和履约模式，并建立商品和仓库映射 // 明确共享库存占用、释放及防超卖机制 // 各渠道独立遵守订单、物流和售后状态要求 // 分渠道核对交易、退款、费用和回款，再在统一口径下汇总|亚马逊和 Temu 订单即便商品相同，也需要用渠道及店铺结合订单行区分。库存同池要共享占用并能核对回写延迟。|多平台|
+</script>
+<script>
+"use strict";
+const routes = [
+  {
+    title:"FBA 正常出单", mode:"fba", intro:"黑色 10 件装理线夹从样品、备货到亚马逊配送、月度经营复盘。",
+    events:[
+      ["strategy","选定站点与首批履约方案","美国站 · FBA · 立项记录","比较 FBA 与独立履约的成本、运到可售的时间和退货路径，确认经营主体及进口安排。","财税和物流责任明确，测算覆盖首批付款与转账延迟。"],
+      ["product","定义黑色 10 件装","CLIP-BK-10","确认适用 3–5 毫米线材，保留实测和图片。","采购验样和运营刊登使用同一份规格。"],
+      ["listing","准备刊登与卖家报价","CLIP-BK-10 · ASIN 教学编号","完成商品配对，核对标题、图片和变体，设置 FBA 配送。备货并行推进。","把已核对的卖家 SKU、ASIN 和 FBA 配送设置交给建货件，待库存可售再验买家下单。"],
+      ["warehouse","首批验收与入本地仓","PO-001 · 收货单 GR-001","从供应商收 300 套，隔离 10 套破损包装；290 套通过验收。","收货单分别记录实收、合格和隔离量，10 套不参与可售。"],
+      ["fbaPlan","核对两个来源后建货件","FBA-001 · 箱号 BX-01 等","核对卖家 SKU 已具备发货条件，按备货侧的 290 套建货件。交运前将实物与箱件、标签和货件核对，再交货代。","装箱明细与承运证据可追到同一货件和卖家 SKU。"],
+      ["logistics","头程签收","FBA-001 · 运单 LG-001","货代更新头程派送和签收状态。","签收只证明运输送达，接下来查平台接收和可售。"],
+      ["stock","分别核对接收和可履约量","FBA-001 · 同时点库存快照","本例仅此一个批次且未出单。货件接收 290 套，SKU 账面 270 套可履约，另 20 套由库存报告确认仍在处理。","先查货件接收，再查 SKU 的库存状态。跨批次实务不能直接用两个总数相减。"],
+      ["launch","用买家视角验收开售","CLIP-BK-10 · 美国站目标邮编","核对买家选中黑色款后看到的是自己的报价，价格、配送承诺与 FBA 可履约数量一致。","通过后能承接自然订单。广告按库存和预算另行启动。"],
+      ["orders","买家生成订单","ORD-A001 / 订单行 01","订单行确认黑色款 1 套，履约方式为 FBA。","区分已下单、已发货和已到账三个时点。"],
+      ["fbaDelivery","亚马逊配送","ORD-A001 / 订单行 01","平台完成拣配并回传发货，运营对照订单监控配送。","用追踪记录查签收，用交易记录查费用与结算。"],
+      ["finance","匹配一整笔结算","结算 SET-001 · 转账 PAY-001","假设期初为零、同币种且无其他调整。本期销售 $800，费用及退款 $240，净活动 $560；其中 $30 未可转出，平台转出 $530。确认收款费 $3 后到账 $527。","先对交易，再对未转出余额，最后用转账标识匹配流水。退款和递延不能重复扣。"],
+      ["restock","从预计断货日倒排补货","CLIP-BK-10 · 货件 FBA-002","后续可履约量降至 80 套，预计日销 8 套，够 10 个完整销售日。下一批第 14 日初可售，预计第 11–13 日有缺口。","按批次核对到可售，而不是到港日期。评估提前发少量、调整投放与缺货成本。"]
+    ]
+  },
+  {
+    title:"FBM 取消拦截", mode:"fbm", intro:"同款商品改由卖家自发货，观察订单进入仓库以及取消回流。",
+    events:[
+      ["fbmStock","设置自发货库存","CLIP-BK-10 · 履约仓 WH-FBM","将仓库库存与店铺 SKU 对齐，设配送范围和截单时间。","共享仓库存应扣除已占用与缓冲量。"],
+      ["orders","待确认订单进入系统","ORD-B002 / 订单行 01","订单出现，但先核对平台状态是否已允许履约。","只有可处理订单才能进入正常出库。"],
+      ["fbmDelivery","拣货与包装","出库 SO-002 · 面单 LB-002","订单确认后占用 1 套并打包，包裹暂未交给承运商。","实物、面单和订单行的 SKU、件数一致。"],
+      ["orders","平台确认取消","ORD-B002 · 取消事件","仓库收到确认的取消状态，拦截未交运包裹。","保存取消时间及仓库拦截结果。"],
+      ["warehouse","解除占用并复验","SO-002 · 库存调整记录","撤销或回冲有关出库占用，待实物核对后恢复可承诺库存。","订单、仓库与店铺显示一致，处理记录可追溯。"],
+      ["analysis","从异常复盘共享库存","店铺、仓库、SKU 与时间","检查同步延迟和取消状态传递延迟，明确库存与订单状态的责任岗。","指标区分收到取消与完成拦截的时间。"]
+    ]
+  },
+  {
+    title:"FBM 正常自发货", mode:"fbm", intro:"以海外仓为例，从可承诺库存到交运和平台发货确认。",
+    events:[
+      ["fbmRoute","确认海外仓路线与退货安排","WH-FBM · 海外仓入库预约","明确进口与退货责任，录入批量货物的运输、清关和仓库预约资料。","海外仓预置发生在接单前，买家包裹由海外仓在接单后发出。"],
+      ["fbmStock","核对海外仓与配送模板","WH-FBM · CLIP-BK-10","预置库存已完成运输、清关和海外仓验收，配置仓库映射和配送范围。","可承诺库存按合格库存、占用和安全缓冲的统一口径计算。"],
+      ["launch","验收报价与配送承诺","卖家报价 · 目标邮编","从目标地址核对自己的价格、库存和到货承诺，确认仓库能按时处理。","配送范围、退货安排和真实仓发货时效按站点复核。"],
+      ["orders","接收可处理订单","ORD-B003 / 订单行 01","后台状态已允许履约，向仓库下发 1 套黑色款的订单行。","订单行已去重，店铺 SKU 正确映射到仓库 SKU。"],
+      ["fbmDelivery","拣配、交运并确认发货","SO-003 · PK-003 · 追踪号","按实物完成拣包，交接承运商，再按适用方式回传发货与追踪。","平台接受发货状态，承运记录能核对到同一包裹，继续追踪到货异常。"],
+      ["finance","核对实际履约费与平台款项","ORD-B003 · 物流账单","把仓库操作费和尾程物流费与包裹匹配，另按平台记录核对销售、费用和回款。","识别哪些费用已扣、哪些需从外部账单补入，避免重复入成本。"]
+    ]
+  },
+  {
+    title:"FBA 退货、退款与赔偿", mode:"fba", intro:"买家反馈套装缺件，追踪亚马逊退货验级、资金变化和产品改进。",
+    events:[
+      ["service","按订单受理售后","ORD-A008 / 订单行 01 · RMA-008","核对买家的具体反馈、商品件数及拣配或批次记录。","确认原因和证据，选择平台允许的处理方式。"],
+      ["finance","先发生退款","RMA-008 · 交易 REF-008","退款交易落入对应结算期，退回包裹仍在途。","用订单号和退款交易标识对账，单独维护退回状态。"],
+      ["service","查亚马逊接收与验级结果","FBA 退货报告 · SKU","核对亚马逊是否收到买家退回的实物以及库存处置。示例记录为不可售。","不要把退货授权、退款或物流送达直接作为恢复可售的依据。"],
+      ["service","按证据评估赔偿资格","RMA-008 · 赔偿报表或工单","按实际责任归属和适用政策查是否自动赔偿、需核查或可申请。若尚未确认，记录待跟进。","申请、批准、入账分别追踪。存在责任证据和适用资格后再判定。"],
+      ["profit","更新退款与费用影响","REF-008 · 利润期间","核对退款及后续赔偿交易，按采用的期间和费用口径更新利润。","同一笔退款不重复扣减，赔偿依确认记录入账。"],
+      ["product","把重复售后问题交回业务","SKU · 批次 · 退货原因","若多个订单同批缺件，追查装箱计数。若买家误解套装数量，改页面并复盘。","保留改动日期，观察对应退货原因是否下降。"]
+    ]
+  }
+];
+const byId = id => document.getElementById(id);
+const stages = new Map();
+const inventory = new Map();
+for (const line of byId("stage-data").textContent.trim().split(/\r?\n/)) {
+  const [id,title,subtitle,question,owner,input,output,keys,actions,exception,modules,links] = line.split("|");
+  stages.set(id,{id,title,subtitle,question,owner,input,output,keys,exception,
+    actions:actions.split(" // "), modules:modules ? modules.split(",") : [],
+    links:links ? links.split(",").map(link => link.split(":")) : []});
+}
+let moduleName;
+for (const line of byId("inventory").textContent.trim().split(/\r?\n/)) {
+  if (line.startsWith("@")) {
+    moduleName = line.slice(1);
+    inventory.set(moduleName,[]);
+  } else {
+    const [code,title] = line.split("|");
+    inventory.get(moduleName).push({module:moduleName,title,kind:code[0],status:code[1]});
+  }
+}
+const entries = [...inventory.values()].flat();
+const kindNames = {C:"数据采集",A:"业务动作"};
+const statusNames = {F:"盘点标记 · 接口覆盖完整",P:"盘点标记 · 接口部分覆盖",Q:"盘点标记 · 有缺口，列为 RPA",N:"盘点标记 · 无接口，列为 RPA"};
+const canonical = {
+  "订单":"orders","库存":"stock","仓库":"warehouse","FBA":"fbaPlan","发货":"fbmDelivery",
+  "物流":"logistics","采购":"purchase","多平台":"multi","产品Listing":"listing","广告":"growth",
+  "业务报告":"analysis","财务":"finance","税务":"tax","绩效":"compliance","退货赔偿":"service","客服":"service"
+};
+const transfers = {
+  strategy:["setup","product","fbmRoute","tax","compliance"],
+  setup:["product","compliance"],
+  product:["listing","purchase","compliance","tools"],
+  listing:["fbaPlan","launch","compliance","fbmStock"],
+  purchase:["warehouse"],
+  warehouse:["fbaPlan","fbmRoute","purchase"],
+  fbaPlan:["logistics","stock"],
+  logistics:["stock","tax","restock"],
+  stock:["launch","fbaDelivery","restock"],
+  fbmRoute:["fbmStock","tax","fbmDelivery"],
+  fbmStock:["launch","fbmDelivery","multi"],
+  launch:["orders","growth","listing"],
+  growth:["analysis","profit","restock"],
+  orders:["fbaDelivery","fbmDelivery","multi"],
+  fbaDelivery:["finance","service"],
+  fbmDelivery:["finance","service"],
+  service:["warehouse","finance","product"],
+  finance:["profit","tax","analysis"],
+  profit:["analysis","restock"],
+  tax:["strategy","logistics","finance","compliance"],
+  analysis:["growth","product","restock"],
+  restock:["purchase","logistics","stock"],
+  compliance:["setup","listing","service","tax"],
+  tools:["product","listing","growth"],
+  multi:["listing","orders","fbmStock","finance"]
+};
+const acceptance = {
+  strategy:"核对立项表，证明目标站点和主体明确，履约路线、进口责任、退货地址或方案、单位成本及资金占用有复核记录。",
+  setup:"在卖家后台验证账号、收款和权限状态，在领星抽查同店铺、同站点、同时间窗的订单及库存是否可追溯。",
+  product:"用样品与主数据对照规格、套装数量和商品版本。采购订单、刊登和仓库共用经确认的版本。",
+  listing:"在管理库存看卖家 SKU、子 ASIN、处理结果和报价资格。匹配旧 ASIN 时另核对品牌、型号、套装及页面信息。",
+  purchase:"订单有明确单位、规格版本、质检要求、交期和费用条款，供应商已确认。发现变更时用版本和批次追踪。",
+  warehouse:"收货单、验收记录与入库流水按 SKU 和批次对得上，隔离品未混入可承诺量。",
+  fbaPlan:"后台货件记录与实物、箱标和装箱清单一致。交运前查目的地和承运要求，交运后查所需追踪信息。",
+  logistics:"承运证明、清关或到仓凭证可对应货件与箱号，时效分为到港、派送、接收和预计可售。",
+  stock:"用货件进度核对接收差异，用对应时点的库存报告及前台承诺核对可售。未调查清楚的数量差异有跟进人。",
+  fbmRoute:"海外仓有可匹配批次的到仓凭证与验收记录。直发有承运服务、适用申报责任、目标邮编估时、追踪和退货安排。",
+  fbmStock:"用仓库和店铺两侧的库存记录核对占用和可承诺量，并用目标邮编验证配送模板、截单和退货方案。",
+  launch:"目标地址看到正确子体及自己的报价，价格与配送承诺可验证，履约渠道的库存和发货条件与报价一致。",
+  growth:"在广告和经营报表记录归因窗、流量口径、预算及实际花费，并记录复查日期、库存约束和调整理由。",
+  orders:"待处理、可履约、取消及部分发货订单分别可追踪。按平台、店铺、订单和订单行检查重复同步与状态回退。",
+  fbaDelivery:"在平台订单和 FBA 发运报表核对订单行的发货数量与时间。部分发运、取消和未送达分别留证。",
+  fbmDelivery:"出库记录、承运交接和平台发货确认可追到同一订单行及包裹。检查承运商、追踪和平台回传是否成功。",
+  service:"售后记录中分别能查退款状态、退货处置、赔偿资格与实际入账。仅按符合条件的实物或平台处置更新库存。",
+  finance:"结算期余额和交易变动按币种可复算。平台转出与收款流水可对上，未到账及汇费差异有状态和责任人。",
+  profit:"从净销售、已售成本和各类费用能复算同一 SKU 的指标，分摊、汇率、退款及赔偿均可追到原始记录。",
+  tax:"按经营主体、站点与税期复核适用义务和原始凭证，单据可追到订单或货件，具体申报由负责岗核定。",
+  analysis:"有可比口径、可信的数据来源、诊断结论、责任人和复查时间。说明还没验证的假设。",
+  restock:"表内能看出第一天缺口和各批转可售时间，未重复计算同一批实物。采购量及节奏按库容和现金复核。",
+  compliance:"平台通知、案件范围、整改证据和后台复验状态可追踪，相关采购、库存、报价或账户影响已明确。",
+  tools:"竞品与评价来源可追溯，关键商品声称有实物或资料依据，改动有可复查的业务指标。",
+  multi:"按平台和店铺分别核对商品配置、订单与账单，抽单验证库存占用、退单回写及费用归集。"
+};
+const amazonRefs = {
+  strategy:[["Amazon 全球开店","https://sell.amazon.com/global-selling"],["跨境发货与进口责任","https://sell.amazon.com/global-selling/international-to-usa"]],
+  setup:[["Amazon 全球开店","https://sell.amazon.com/global-selling"]],
+  product:[["商品合规管理","https://sell.amazon.com/blog/manage-your-compliance"]],
+  listing:[["Amazon 刊登与商品匹配","https://sell.amazon.com/blog/amazon-product-listings?lang=en-US"]],
+  fbaPlan:[["Send to Amazon：选择可发库存","https://sellercentral.amazon.com/gp/help/external/G8SXKYFWPG6DAW6T?language=en-US"]],
+  logistics:[["跨境发货与进口责任","https://sell.amazon.com/global-selling/international-to-usa"],["追踪 FBA 货件","https://sellercentral.amazon.com/gp/help/external/G201022330"]],
+  stock:[["FBA 库存状态说明","https://developer-docs.amazon.com/sp-api/lang-en_EN/docs/fba-inventory-api"]],
+  fbmRoute:[["跨境发货与进口责任","https://sell.amazon.com/global-selling/international-to-usa"],["有效追踪率","https://sellercentral.amazon.com/help/hub/reference/external/G201817070?langue=en_US"]],
+  launch:[["Amazon 刊登与卖家报价","https://sell.amazon.com/blog/amazon-product-listings?lang=en-US"]],
+  growth:[["Amazon Ads：ACOS","https://advertising.amazon.com/en-ca/library/guides/acos-advertising-cost-of-sales"]],
+  orders:[["待处理订单","https://sellercentral.amazon.com/help/hub/reference/external/G40571?langue=en-US"]],
+  fbaDelivery:[["管理订单及各状态","https://sellercentral.amazon.com/gp/help/external/200141600?mons_sel_locale=en_US"]],
+  fbmDelivery:[["订单发货确认","https://sellercentral.amazon.com/help/hub/reference/external/G28141?language=en_us"],["有效追踪率","https://sellercentral.amazon.com/help/hub/reference/external/G201817070?langue=en_US"]],
+  service:[["FBA 买家退货","https://sellercentral.amazon.com/help/hub/reference/external/G200379860?locale=en"],["FBA 库存赔偿政策","https://sellercentral.amazon.com/help/hub/reference/external/G200213130?locale=en-US"]],
+  finance:[["Amazon 卖家付款","https://sell.amazon.com/blog/amazon-seller-payments?mons_sel_locale=en_US"],["递延交易说明","https://sellercentral.amazon.com/help/hub/reference/external/G202124090?locale=en-SG"]],
+  tax:[["以欧洲为例的 VAT 说明","https://sellercentral.amazon.com/help/hub/reference/external/G201468410?locale=en_us"]],
+  compliance:[["商品合规管理","https://sell.amazon.com/blog/manage-your-compliance"]]
+};
+const branchStages = {fba:new Set(["fbaPlan","logistics","stock","fbaDelivery"]),fbm:new Set(["fbmRoute","fbmStock","fbmDelivery"])};
+const mapStations = new Map();
+const mobile = matchMedia("(max-width:980px)");
+const pageSize = 18;
+let activeStage = "strategy";
+let activeRoute = "all";
+let caseIndex = 0;
+let eventIndex = 0;
+let resultPage = 0;
+
+function node(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+function action(text, handler, className = "btn") {
+  const item = node("button",text,className);
+  item.type = "button";
+  item.addEventListener("click",handler);
+  return item;
+}
+function anchor(text, url) {
+  const item = node("a",text);
+  item.href = url;
+  item.target = "_blank";
+  item.rel = "noopener noreferrer";
+  return item;
+}
+function section(title, body) {
+  const item = node("section");
+  item.append(node("h3",title),body);
+  return item;
+}
+function disclosure(title, body, open = false) {
+  const item = node("details",null,"detail-group");
+  item.open = open;
+  item.append(node("summary",title),body);
+  return item;
+}
+function returnToMap() {
+  const dialog = byId("mobile-detail");
+  if (dialog.open) {
+    dialog.close();
+    mapStations.get(activeStage)?.focus({preventScroll:true});
+  } else {
+    mapStations.get(activeStage)?.focus();
+  }
+}
+function showView(view, focus = true) {
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.setAttribute("aria-pressed",String(button.dataset.view === view));
+    byId("view-" + button.dataset.view).hidden = button.dataset.view !== view;
+  });
+  if (view === "index") renderIndex();
+  if (view === "cases") renderCase();
+  if (focus && view !== "map") byId(view + "-title").focus();
+}
+function chooseRoute(route, adjust = true) {
+  activeRoute = route;
+  byId("delivery-lanes").dataset.route = route;
+  document.querySelectorAll("[data-route]").forEach(button => button.setAttribute("aria-pressed",String(button.dataset.route === route)));
+  document.querySelectorAll("[data-path]").forEach(section => {
+    section.hidden = route !== "all" && route !== section.dataset.path;
+  });
+  if (adjust && route !== "all" && !allowedInRoute(activeStage,route)) selectStage(route === "fba" ? "fbaPlan" : "fbmStock","none");
+}
+function allowedInRoute(id,route) {
+  return route === "all" || (route === "fba" ? !branchStages.fbm.has(id) : !branchStages.fba.has(id));
+}
+function renderDiagram() {
+  document.querySelectorAll("[data-chain]").forEach(chain => {
+    chain.dataset.chain.split(" ").forEach((id,index) => {
+      const unit = node("div",null,"chain-unit");
+      if (index && !chain.hasAttribute("data-parallel")) {
+        const arrow = node("span","→","arrow");
+        arrow.setAttribute("aria-hidden","true");
+        unit.append(arrow);
+      }
+      const {title,subtitle} = stages.get(id);
+      const element = action(title,() => selectStage(id,"map"),"station");
+      element.append(node("span",subtitle));
+      element.setAttribute("aria-controls","stage-detail");
+      mapStations.set(id,element);
+      unit.append(element);
+      chain.append(unit);
+    });
+  });
+}
+
+function renderModule(name, selected) {
+  const records = inventory.get(name);
+  const block = node("details",null,"details-box");
+  block.open = Boolean(selected);
+  block.append(node("summary",name + " · " + records.length + " 条盘点场景"));
+  const list = node("ul");
+  for (const entry of records) {
+    const row = node("li");
+    const title = entry === selected ? node("mark",entry.title) : node("span",entry.title);
+    row.append(title,node("span"," · " + kindNames[entry.kind],"muted small"));
+    list.append(row);
+  }
+  block.append(list);
+  return block;
+}
+
+function selectStage(id, origin = "outside", selected) {
+  if (!allowedInRoute(id,activeRoute)) chooseRoute("all",false);
+  activeStage = id;
+  const stage = stages.get(id);
+  const detail = byId("stage-detail");
+  const dialog = byId("mobile-detail");
+  const openDialog = mobile.matches && origin !== "none";
+  if (openDialog && detail.parentElement !== dialog) dialog.append(detail);
+  mapStations.forEach((station,key) => station.setAttribute("aria-current",String(key === id)));
+  const heading = node("h2",stage.title);
+  heading.id = "stage-title";
+  heading.tabIndex = -1;
+  const header = node("div");
+  const titleRow = node("div",null,"detail-head");
+  const titles = node("div");
+  titles.append(node("p",stage.subtitle,"eyebrow"),heading);
+  titleRow.append(titles,action(openDialog ? "关闭详情" : "定位节点",returnToMap));
+  header.append(titleRow,node("p",stage.question,"intro"));
+  const handoff = node("dl",null,"readout");
+  for (const [label, value] of [["谁负责",stage.owner],["接到什么",stage.input],["交付什么",stage.output]]) {
+    handoff.append(node("dt",label),node("dd",value));
+  }
+  const sequence = node("ol");
+  sequence.append(...stage.actions.map(item => node("li",item)));
+  const exception = node("p",stage.exception,"hint");
+  const connections = node("div",null,"jump");
+  connections.append(...transfers[id].map(target => action(stages.get(target).title,() => selectStage(target,"related"))));
+  const children = [header,handoff,section("验收看什么",node("p",acceptance[id])),
+    section("现场问题怎么处理",exception),section("可接着查的环节",connections),
+    disclosure("操作顺序 · " + stage.actions.length + " 步",sequence),
+    disclosure("关联单据与字段",node("p",stage.keys))];
+  if (stage.modules.length) {
+    const group = node("div",null,"stack");
+    group.append(...stage.modules.map(name => renderModule(name,selected?.module === name ? selected : null)));
+    children.push(disclosure("对应 ERP 场景",group,Boolean(selected)));
+  }
+  if (stage.links.length) {
+    const references = node("div",null,"links small");
+    for (const [slug,title] of stage.links) {
+      references.append(anchor(title,"https://www.lingxing.com/help/article/" + slug));
+    }
+    children.push(disclosure("领星参考阅读",references));
+  }
+  if (amazonRefs[id]) {
+    const references = node("div",null,"links small");
+    references.append(...amazonRefs[id].map(([title,url]) => anchor(title,url)));
+    children.push(disclosure("亚马逊官方资料",references));
+  }
+  detail.replaceChildren(...children);
+  detail.scrollTop = 0;
+  if (openDialog) {
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    heading.focus({preventScroll:true});
+  } else if (origin === "outside" || origin === "related" || (origin === "map" && heading.getBoundingClientRect().top < 0)) {
+    heading.focus();
+  }
+}
+
+function moveCase(direction) {
+  const target = eventIndex+direction;
+  if (target < 0 || target >= routes[caseIndex].events.length) return;
+  eventIndex = target;
+  renderCase();
+  byId("case-step-title").focus({preventScroll:true});
+}
+function renderCase() {
+  const route = routes[caseIndex];
+  byId("case-switches").replaceChildren(...routes.map(({title},index) => {
+    const button = action(title,() => {
+      caseIndex = index;
+      eventIndex = 0;
+      renderCase();
+      byId("case-switches").children[index].focus();
+    });
+    button.setAttribute("aria-pressed",String(index === caseIndex));
+    return button;
+  }));
+  byId("case-events").replaceChildren(...route.events.map(([,title],index) => {
+    const item = node("li");
+    const button = action((index+1) + ". " + title,() => {
+      eventIndex = index;
+      renderCase();
+      byId("case-events").children[index].firstElementChild.focus();
+    });
+    item.setAttribute("aria-current",String(index === eventIndex));
+    button.setAttribute("aria-pressed",String(index === eventIndex));
+    item.append(button);
+    return item;
+  }));
+  const [stage,title,reference,event,validation] = route.events[eventIndex];
+  const detail = byId("case-detail");
+  const heading = node("h3",title);
+  heading.id = "case-step-title";
+  heading.tabIndex = -1;
+  const previous = action("上一步",() => moveCase(-1));
+  const next = action("下一步",() => moveCase(1));
+  previous.disabled = eventIndex === 0;
+  next.disabled = eventIndex === route.events.length-1;
+  const controls = node("div",null,"case-controls");
+  controls.append(previous,node("span","第 " + (eventIndex+1) + " / " + route.events.length + " 步","small muted"),next);
+  const toolbar = node("div",null,"jump");
+  toolbar.append(action("在流程图查看 " + stages.get(stage).title,() => {
+    showView("map",false);
+    chooseRoute(route.mode,false);
+    selectStage(stage);
+  }));
+  detail.replaceChildren(node("p",route.intro,"muted"),heading,
+    node("p",reference,"tag"),node("p",event),section("如何验收",node("p",validation)),controls,toolbar);
+}
+
+function renderIndex() {
+  const search = byId("search").value.trim().toLocaleLowerCase();
+  const module = byId("module-filter").value;
+  const kind = byId("kind-filter").value;
+  const matches = entries.filter(entry =>
+    (!module || entry.module === module) && (!kind || entry.kind === kind) &&
+    (!search || (entry.title + " " + entry.module).toLocaleLowerCase().includes(search))
+  );
+  const pages = Math.max(1,Math.ceil(matches.length/pageSize));
+  resultPage = Math.min(resultPage,pages-1);
+  const count = byId("index-count");
+  count.textContent = "符合 " + matches.length + " / " + entries.length + " 条 · 第 " + (resultPage+1) + " / " + pages + " 页";
+  const list = byId("index-list");
+  list.replaceChildren(...matches.slice(resultPage*pageSize,(resultPage+1)*pageSize).map(entry => {
+    const button = action(entry.title,() => {
+      showView("map",false);
+      selectStage(canonical[entry.module],"outside",entry);
+    },"index-item");
+    button.append(node("span",entry.module + " · " + kindNames[entry.kind] + " · " + statusNames[entry.status],"muted small"));
+    return button;
+  }));
+  if (!matches.length) list.append(node("p","没有匹配场景。试试缩短关键词或调整筛选条件。","muted"));
+  const pager = byId("index-pages");
+  pager.replaceChildren(...Array.from({length:pages},(_,i) => {
+    const button = action(String(i+1),() => {
+      resultPage = i;
+      renderIndex();
+      pager.children[i].focus();
+    });
+    button.setAttribute("aria-current",String(i === resultPage));
+    button.setAttribute("aria-label","第 " + (i+1) + " 页");
+    return button;
+  }));
+  pager.hidden = pages === 1;
+}
+
+document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click",() => showView(button.dataset.view)));
+document.querySelectorAll("[data-route]").forEach(button => button.addEventListener("click",() => chooseRoute(button.dataset.route)));
+inventory.forEach((_,name) => {
+  const option = node("option",name);
+  option.value = name;
+  byId("module-filter").append(option);
+});
+for (const field of ["search","module-filter","kind-filter"]) {
+  byId(field).addEventListener(field === "search" ? "input" : "change",() => {
+    resultPage = 0;
+    renderIndex();
+  });
+}
+renderDiagram();
+selectStage(activeStage,"none");
+byId("case-outline").open = !mobile.matches;
+mobile.addEventListener("change",() => {
+  byId("case-outline").open = !mobile.matches;
+  if (!mobile.matches) {
+    const dialog = byId("mobile-detail");
+    if (dialog.open) dialog.close();
+    byId("view-map").insertBefore(byId("stage-detail"),dialog);
+  }
+});
+</script>
+</body>
+</html>

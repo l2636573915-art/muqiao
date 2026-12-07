@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="编辑和复用客户触达案例，复制到常用聊天工具。" />
+    <title>客户触达案例</title>
+    <style>
+:root {
+  color-scheme: light;
+  font: 100%/1.5 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #252721;
+  background: #f3f3ef;
+  --line: #dedfd6;
+  --muted: #5e6259;
+  --accent: #254b37;
+  --tint: #e7efe7;
+  --danger: #982f28;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .45; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #557f60;
+  outline-offset: 2px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  max-width: 1080px;
+  padding: 48px 24px;
+  margin: 0 auto;
+}
+
+.library { padding: 8px 0; }
+.library-heading, .editor-heading, .editor-footer, .block-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.library h2 { margin: 0; font-size: 1rem; }
+.category-filter { margin-top: 14px; }
+.filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.templates { display: grid; gap: 5px; margin-top: 10px; }
+.template-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding-right: 4px;
+}
+.template-item:hover { background: #eaebe5; }
+.template-item.is-selected { background: var(--tint); border-color: #c7d8c9; }
+.template {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 8px;
+  color: #32372f;
+  overflow-wrap: anywhere;
+}
+.template-category {
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 400;
+}
+.template[aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 650;
+}
+.template-actions { display: flex; }
+.inline-action {
+  min-height: 32px;
+  padding: 4px 5px;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+.inline-action:hover { background: var(--tint); text-decoration: underline; }
+.inline-action.danger { color: var(--danger); }
+.inline-action.danger:hover { background: #fcece7; }
+
+.editor {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(20px, 4vw, 36px);
+  box-shadow: 0 8px 32px #353c2810;
+}
+.editor h1 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.85rem); line-height: 1.3; }
+.editor-heading p { color: var(--muted); margin: 6px 0 0; }
+.primary, .secondary, .danger-button {
+  min-height: 38px;
+  border-radius: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  font-size: .875rem;
+}
+.primary {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 18px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.primary:not(:disabled):hover { background: #326047; }
+.secondary { color: var(--accent); background: #fff; }
+.secondary:not(:disabled):hover { background: var(--tint); }
+.danger-button { min-height: 44px; padding-inline: 14px; background: var(--danger); color: #fff; font-weight: 650; }
+.danger-button:hover { background: #7b241e; }
+.copy-feedback {
+  padding: 10px 12px;
+  margin: 14px 0 0;
+  background: var(--tint);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: .875rem;
+}
+.copy-feedback[data-error="true"] { background: #fcece7; color: #802b21; }
+.field, .link-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.field { min-width: 0; }
+.template-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  margin: 26px 0 16px;
+}
+.category-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+}
+.category-field .secondary { min-height: 44px; }
+.new-same-category { grid-column: 1 / -1; justify-self: start; }
+input:not([type="file"]), select, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+textarea { display: block; min-height: 160px; resize: vertical; line-height: 1.6; }
+.blocks { display: grid; gap: 12px; }
+.block {
+  border: 1px solid var(--line);
+  background: #fafaf7;
+  border-radius: 10px;
+  padding: 12px;
+}
+.block-heading { margin-bottom: 9px; font-size: .875rem; }
+.block-tools, .add-actions, .image-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.block-tools button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  min-height: 32px;
+  padding: 4px 7px;
+  font-size: .875rem;
+}
+.block-tools button:not(:disabled):hover { background: #eef0e7; }
+.block img { display: block; max-width: 100%; max-height: 200px; border-radius: 6px; margin-bottom: 10px; }
+.image-tools input[type="file"] { max-width: 100%; font-size: .875rem; }
+.link-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
+.block hr { border: 0; border-top: 1px solid var(--line); }
+.editor-footer { margin-top: 18px; flex-wrap: wrap; }
+.save-status { color: var(--muted); font-size: .875rem; }
+.save-status[data-error="true"] { color: #802b21; }
+.empty-category p { color: var(--muted); margin: 8px 0 20px; overflow-wrap: anywhere; }
+.empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.category-dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 24px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.manage-dialog { width: min(460px, calc(100% - 32px)); }
+.category-dialog::backdrop { background: #25272166; }
+.category-dialog h2 { font-size: 1.25rem; margin: 0 0 16px; }
+.manage-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.manage-heading h2 { margin: 0; }
+.managed-categories { max-height: min(52vh, 430px); overflow-y: auto; }
+.managed-category {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.managed-category-name, .delete-details { overflow-wrap: anywhere; }
+.managed-category small { display: block; color: var(--muted); font-size: .875rem; }
+.manage-empty, .delete-details { color: var(--muted); }
+.dialog-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 18px; }
+
+@media (max-width: 740px) {
+  .template-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 670px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .templates { display: flex; overflow-x: auto; margin-top: 8px; }
+  .template-item { flex: 0 0 226px; }
+}
+@media (max-width: 430px) {
+  .editor-heading { align-items: flex-start; flex-direction: column; }
+  .editor .primary { width: 100%; }
+  .link-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+</style>
+  </head>
+  <body>
+    <main class="workspace">
+      <aside class="library" aria-label="我的案例">
+        <div class="library-heading">
+          <h2>我的案例</h2>
+          <button type="button" class="secondary" id="newTemplate">＋ 新建</button>
+        </div>
+        <div class="category-filter">
+          <div class="filter-heading">
+            <label for="categoryFilter">按类型筛选</label>
+            <button type="button" class="inline-action" id="manageCategories" aria-haspopup="dialog">管理类型</button>
+          </div>
+          <select id="categoryFilter"></select>
+        </div>
+        <div id="templates" class="templates"></div>
+      </aside>
+      <section class="editor" id="editor" aria-labelledby="editorTitle">
+        <header class="editor-heading">
+          <div>
+            <h1 id="editorTitle">编辑触达案例</h1>
+            <p>复制到企微、飞书、钉钉等聊天工具。</p>
+          </div>
+          <button type="button" class="primary" id="copyMessage">一键复制</button>
+        </header>
+        <p class="copy-feedback" id="copyFeedback" role="status" hidden></p>
+        <div class="template-fields">
+          <label class="field">
+            <span>案例名称</span>
+            <input id="templateName" type="text" autocomplete="off" placeholder="例如：新品上线通知" />
+          </label>
+          <div class="category-field">
+            <label class="field">
+              <span>案例类型</span>
+              <select id="templateCategory"></select>
+            </label>
+            <button type="button" class="secondary" id="addCategory">＋ 新类型</button>
+            <button type="button" class="inline-action new-same-category" id="newSameCategory">＋ 同类型新建案例</button>
+          </div>
+        </div>
+        <div id="blocks" class="blocks"></div>
+        <footer class="editor-footer">
+          <div class="add-actions" id="addActions" aria-label="添加内容">
+            <button type="button" class="secondary" data-add="text">＋ 文字</button>
+            <button type="button" class="secondary" data-add="image">＋ 图片</button>
+            <button type="button" class="secondary" data-add="link">＋ 链接</button>
+          </div>
+          <span class="save-status" id="saveStatus" role="status">保存在此浏览器</span>
+        </footer>
+      </section>
+      <section class="editor empty-category" id="emptyCategory" aria-labelledby="emptyCategoryTitle" hidden>
+        <h1 id="emptyCategoryTitle">这个类型还没有案例</h1>
+        <p id="emptyCategoryName" hidden></p>
+        <div class="empty-actions">
+          <button type="button" class="primary" id="newInCategory">新建案例</button>
+          <span class="save-status" id="emptySaveStatus" role="status">保存在此浏览器</span>
+        </div>
+      </section>
+    </main>
+    <dialog class="category-dialog manage-dialog" id="manageDialog" aria-labelledby="manageTitle">
+      <div class="manage-heading">
+        <h2 id="manageTitle">管理案例类型</h2>
+        <button type="button" class="secondary" id="addManagedCategory" aria-haspopup="dialog">＋ 新增类型</button>
+      </div>
+      <div class="managed-categories" id="managedCategories"></div>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="closeManager">关闭</button>
+      </div>
+    </dialog>
+    <dialog class="category-dialog" id="categoryDialog" aria-labelledby="categoryDialogTitle">
+      <form id="categoryForm">
+        <h2 id="categoryDialogTitle">新建案例类型</h2>
+        <label class="field">
+          <span>类型名称</span>
+          <input id="categoryName" type="text" maxlength="30" autocomplete="off" required />
+        </label>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" id="cancelCategory">取消</button>
+          <button type="submit" class="primary" id="saveCategory">新建并应用</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="category-dialog" id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteDetails">
+      <h2 id="deleteTitle"></h2>
+      <p class="delete-details" id="deleteDetails"></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="cancelDelete" autofocus>取消</button>
+        <button type="button" class="danger-button" id="confirmDelete">确认删除</button>
+      </div>
+    </dialog>
+    <script>
+const STORAGE_KEY = "touch-assistant-v1";
+const UNCATEGORIZED = "未分类";
+const DEFAULT_CATEGORIES = ["生图系统", "跨境财务", "AI知识", "新功能介绍", "活动通知", "解决方案", "技术触达"];
+const typeNames = { text: "文字", image: "图片", link: "链接", divider: "分隔线" };
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const newBlock = type => ({ id: uid(), type });
+const newTemplate = (category = UNCATEGORIZED) => ({ id: uid(), name: "", category, blocks: [newBlock("text")] });
+
+const state = loadState();
+let categoryFilter = "";
+let categoryBeingEdited = null;
+let pendingDeletion = null;
+let saveTimer;
+let dirty = false;
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved?.templates)) {
+      const hasCategoryList = Array.isArray(saved.categories);
+      const names = hasCategoryList ? saved.categories : [
+        ...DEFAULT_CATEGORIES,
+        ...(Array.isArray(saved.customCategories) ? saved.customCategories : [])
+      ];
+      for (const template of saved.templates) {
+        template.category = savedCategoryName(template.category, hasCategoryList);
+      }
+      saved.categories = [...new Set([
+        ...names.map(name => savedCategoryName(name, hasCategoryList)),
+        ...saved.templates.map(template => template.category)
+      ])].filter(name => name !== UNCATEGORIZED);
+      if (!saved.templates.some(template => template.id === saved.currentTemplateId)) {
+        saved.currentTemplateId = saved.templates[0]?.id ?? null;
+      }
+      return saved;
+    }
+  } catch (error) {
+    console.warn("Unable to read saved messages", error);
+  }
+  const template = newTemplate();
+  return { templates: [template], currentTemplateId: template.id, categories: [...DEFAULT_CATEGORIES] };
+}
+
+function currentTemplate() {
+  return state.templates.find(template => template.id === state.currentTemplateId);
+}
+
+function savedCategoryName(value, hasCategoryList) {
+  const name = typeof value === "string" ? value.trim() : "";
+  return !hasCategoryList && name === "新品功能" ? "新功能介绍" : name || UNCATEGORIZED;
+}
+
+function allCategories() {
+  return [...state.categories, UNCATEGORIZED];
+}
+
+function visibleTemplates() {
+  return categoryFilter
+    ? state.templates.filter(template => template.category === categoryFilter)
+    : state.templates;
+}
+
+function saveNow() {
+  if (!dirty) return;
+  clearTimeout(saveTimer);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    dirty = false;
+    setSaveStatus("已保存到此浏览器");
+  } catch {
+    setSaveStatus("保存失败，请检查浏览器存储空间", true);
+  }
+}
+
+function setSaveStatus(message, isError = false) {
+  for (const id of ["saveStatus", "emptySaveStatus"]) {
+    const status = $(id);
+    status.textContent = message;
+    status.dataset.error = String(isError);
+  }
+}
+
+function scheduleSave() {
+  dirty = true;
+  setSaveStatus("保存中…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 300);
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function button(text, onClick, className) {
+  const node = element("button", text, className);
+  node.type = "button";
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+function categoryOption(value, label = value) {
+  const option = element("option", label);
+  option.value = value;
+  return option;
+}
+
+function categoryCounts() {
+  const counts = new Map();
+  for (const template of state.templates) {
+    counts.set(template.category, (counts.get(template.category) || 0) + 1);
+  }
+  return counts;
+}
+
+function renderCategoryControls() {
+  const categories = allCategories();
+  const counts = categoryCounts();
+  const filter = $("categoryFilter");
+  filter.replaceChildren(
+    categoryOption("", `全部类型（${state.templates.length}）`),
+    ...categories.map(category => categoryOption(category, `${category}（${counts.get(category) || 0}）`))
+  );
+  filter.value = categoryFilter;
+
+  const editorSelect = $("templateCategory");
+  editorSelect.replaceChildren(...categories.map(category => categoryOption(category)));
+  editorSelect.value = currentTemplate()?.category ?? UNCATEGORIZED;
+}
+
+function renderTemplateList() {
+  $("templates").replaceChildren(...visibleTemplates().map(template => {
+    const selected = template.id === state.currentTemplateId;
+    const name = template.name.trim() || "未命名案例";
+    const item = element("div", "", selected ? "template-item is-selected" : "template-item");
+    const entry = button("", () => openTemplate(template.id), "template");
+    entry.append(
+      element("span", name),
+      element("span", template.category, "template-category")
+    );
+    entry.setAttribute("aria-pressed", String(selected));
+    const actions = element("div", "", "template-actions");
+    const edit = button("修改", () => {
+      openTemplate(template.id);
+      $("templateName").focus();
+    }, "inline-action");
+    const remove = button("删除", () => confirmTemplateDeletion(template, name), "inline-action danger");
+    edit.setAttribute("aria-label", `修改案例：${name}`);
+    remove.setAttribute("aria-label", `删除案例：${name}`);
+    actions.append(edit, remove);
+    item.append(entry, actions);
+    return item;
+  }));
+}
+
+function openTemplate(id) {
+  if (state.currentTemplateId === id) return;
+  state.currentTemplateId = id;
+  scheduleSave();
+  renderEditor();
+}
+
+function renderEditor() {
+  const visible = visibleTemplates();
+  const hasTemplates = visible.length > 0;
+  if (hasTemplates && !visible.includes(currentTemplate())) {
+    state.currentTemplateId = visible[0].id;
+    scheduleSave();
+  }
+  renderCategoryControls();
+  renderTemplateList();
+  $("editor").hidden = !hasTemplates;
+  $("emptyCategory").hidden = hasTemplates;
+  if (!hasTemplates) {
+    $("emptyCategoryTitle").textContent = categoryFilter ? "这个类型还没有案例" : "还没有案例";
+    $("emptyCategoryName").textContent = categoryFilter;
+    $("emptyCategoryName").hidden = !categoryFilter;
+    return;
+  }
+  $("templateName").value = currentTemplate().name;
+  renderBlocks();
+}
+
+function changeCategory(category) {
+  currentTemplate().category = category;
+  if (categoryFilter) categoryFilter = category;
+  scheduleSave();
+  renderCategoryControls();
+  renderTemplateList();
+}
+
+function createTemplate(category = categoryFilter || UNCATEGORIZED) {
+  const template = newTemplate(category);
+  state.templates.unshift(template);
+  state.currentTemplateId = template.id;
+  scheduleSave();
+  renderEditor();
+  $("templateName").focus();
+}
+
+function confirmTemplateDeletion(template, name) {
+  requestDeletion("删除案例？", `确认删除「${name}」及其正文、图片和链接？`, () => {
+    state.templates = state.templates.filter(item => item.id !== template.id);
+    if (state.currentTemplateId === template.id) {
+      state.currentTemplateId = visibleTemplates()[0]?.id ?? state.templates[0]?.id ?? null;
+    }
+    scheduleSave();
+    renderEditor();
+    $("categoryFilter").focus();
+  });
+}
+
+function requestDeletion(title, details, action) {
+  pendingDeletion = action;
+  $("deleteTitle").textContent = title;
+  $("deleteDetails").textContent = details;
+  $("deleteDialog").showModal();
+}
+
+function renderCategoryManager(focusCategory) {
+  const counts = categoryCounts();
+  const rows = state.categories.map(category => {
+    const count = counts.get(category) || 0;
+    const row = element("div", "", "managed-category");
+    const label = element("div", "", "managed-category-name");
+    label.append(element("strong", category), element("small", `${count} 条案例`));
+    const edit = button("修改", () => openCategoryForm(category), "inline-action");
+    const remove = button("删除", () => {
+      const details = count
+        ? `删除「${category}」后，${count} 条案例将移到「未分类」，正文和配图会保留。`
+        : `确认删除「${category}」？`;
+      requestDeletion("删除案例类型？", details, () => replaceCategory(category, UNCATEGORIZED));
+    }, "inline-action danger");
+    edit.setAttribute("aria-label", `修改案例类型：${category}`);
+    remove.setAttribute("aria-label", `删除案例类型：${category}`);
+    row.append(label, edit, remove);
+    return row;
+  });
+  $("managedCategories").replaceChildren(...(rows.length ? rows : [
+    element("p", "还没有案例类型，点击「新增类型」创建。", "manage-empty")
+  ]));
+  if (focusCategory) {
+    const index = state.categories.indexOf(focusCategory);
+    (rows[index]?.children[1] || $("closeManager")).focus();
+  }
+}
+
+function openCategoryForm(category = null) {
+  categoryBeingEdited = category;
+  $("categoryDialogTitle").textContent = category ? "修改案例类型" : "新建案例类型";
+  const createLabel = $("manageDialog").open ? "新增类型" : "新建并应用";
+  $("saveCategory").textContent = category ? "保存修改" : createLabel;
+  const input = $("categoryName");
+  input.value = category || "";
+  input.setCustomValidity("");
+  $("categoryDialog").showModal();
+  input.focus();
+}
+
+function replaceCategory(previous, replacement) {
+  if (replacement === UNCATEGORIZED) {
+    state.categories = state.categories.filter(category => category !== previous);
+  } else {
+    state.categories[state.categories.indexOf(previous)] = replacement;
+  }
+  for (const template of state.templates) {
+    if (template.category === previous) template.category = replacement;
+  }
+  if (categoryFilter === previous) categoryFilter = replacement;
+  scheduleSave();
+  renderEditor();
+  renderCategoryManager(replacement);
+}
+
+function renderBlocks() {
+  const blocks = currentTemplate().blocks;
+  $("blocks").replaceChildren(...blocks.map(renderBlock));
+  refreshCopyButton();
+}
+
+function renderBlock(block, index) {
+  const section = element("section", "", "block");
+  const heading = element("div", "", "block-heading");
+  const tools = element("div", "", "block-tools");
+  const moveUp = button("上移", () => moveBlock(index, -1));
+  const moveDown = button("下移", () => moveBlock(index, 1));
+  moveUp.disabled = index === 0;
+  moveDown.disabled = index === currentTemplate().blocks.length - 1;
+  tools.append(moveUp, moveDown, button("移除", () => {
+    const blocks = currentTemplate().blocks;
+    blocks.splice(index, 1);
+    if (!blocks.length) blocks.push(newBlock("text"));
+    scheduleSave();
+    renderBlocks();
+  }));
+  heading.append(element("strong", typeNames[block.type]), tools);
+  section.append(heading);
+
+  if (block.type === "text") {
+    const input = editorField("textarea", block, "text", "输入或粘贴案例正文…");
+    input.setAttribute("aria-label", "案例正文");
+    section.append(input);
+  } else if (block.type === "link") {
+    const fields = element("div", "", "link-fields");
+    const title = element("label", "链接名称（可选）");
+    const address = element("label", "链接地址");
+    title.append(editorField("input", block, "title", "例如：查看方案"));
+    const url = editorField("input", block, "url", "https://…");
+    url.inputMode = "url";
+    address.append(url);
+    fields.append(title, address);
+    section.append(fields);
+  } else if (block.type === "image") {
+    renderImageBlock(section, block);
+  } else if (block.type === "divider") {
+    section.append(element("hr"));
+  }
+  return section;
+}
+
+function editorField(tag, block, field, placeholder) {
+  const input = element(tag);
+  input.value = block[field] || "";
+  input.placeholder = placeholder;
+  input.addEventListener("input", () => {
+    block[field] = input.value;
+    scheduleSave();
+    refreshCopyButton();
+  });
+  return input;
+}
+
+function renderImageBlock(section, block) {
+  const source = imageSource(block.url);
+  if (source) {
+    const image = element("img");
+    image.referrerPolicy = "no-referrer";
+    image.src = source;
+    image.alt = block.alt || "案例配图";
+    section.append(image);
+  }
+  const controls = element("div", "", "image-tools");
+  const upload = element("input");
+  upload.type = "file";
+  upload.accept = "image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif";
+  upload.setAttribute("aria-label", source ? "更换案例配图" : "选择案例配图");
+  upload.addEventListener("change", () => {
+    const file = upload.files[0];
+    if (file) readImage(block, file);
+  });
+  controls.append(upload);
+  if (source) controls.append(button("复制图片", () => copyImage(source), "secondary"));
+  section.append(controls);
+}
+
+function readImage(block, file) {
+  if (!/^image\/(?:png|jpeg|webp|gif|bmp|avif)$/i.test(file.type)) {
+    feedback("请选择 PNG、JPG、WebP、GIF、BMP 或 AVIF 图片。", true);
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    feedback("单张图片最多 2 MB，请压缩后再添加。", true);
+    return;
+  }
+  const template = currentTemplate();
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (!template.blocks.includes(block)) return;
+    block.url = reader.result;
+    block.alt = file.name;
+    scheduleSave();
+    if (template === currentTemplate()) renderBlocks();
+  };
+  reader.onerror = () => feedback("图片读取失败，请重新选择。", true);
+  reader.readAsDataURL(file);
+}
+
+function moveBlock(index, offset) {
+  const blocks = currentTemplate().blocks;
+  const [block] = blocks.splice(index, 1);
+  blocks.splice(index + offset, 0, block);
+  scheduleSave();
+  renderBlocks();
+}
+
+function httpURL(value) {
+  try {
+    const url = new URL(value || "");
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch {}
+  return "";
+}
+
+function imageSource(value) {
+  if (/^data:image\/(?:png|jpeg|webp|gif|bmp|avif);base64,[a-z0-9+/=]+$/i.test(value || "")) {
+    return value;
+  }
+  return httpURL(value);
+}
+
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function textHTML(value) {
+  return escapeHTML(value).replace(/\r\n?|\n/g, "<br>");
+}
+
+function messageContent(blocks) {
+  const plain = [];
+  const html = [];
+  const images = [];
+  for (const block of blocks) {
+    if (block.type === "text" && block.text?.trim()) {
+      plain.push(block.text);
+      html.push("<p>" + textHTML(block.text) + "</p>");
+    } else if (block.type === "link" && (block.title?.trim() || block.url?.trim())) {
+      const title = block.title?.trim();
+      const address = block.url?.trim();
+      const url = httpURL(address);
+      plain.push([title, address].filter(Boolean).join("\n"));
+      html.push("<p>" + (url
+        ? (title ? textHTML(title) + "<br>" : "")
+          + '<a href="' + escapeHTML(url) + '">' + textHTML(address) + "</a>"
+        : textHTML([title, address].filter(Boolean).join("\n"))) + "</p>");
+    } else if (block.type === "image") {
+      const source = imageSource(block.url);
+      if (!source) continue;
+      images.push(source);
+      html.push('<p><img src="' + escapeHTML(source) + '" alt="' + escapeHTML(block.alt || "案例配图") + '"></p>');
+      if (!source.startsWith("data:")) plain.push(source);
+    } else if (block.type === "divider") {
+      plain.push("────────");
+      html.push("<hr>");
+    }
+  }
+  return { text: plain.join("\n\n"), html: html.join(""), images };
+}
+
+function refreshCopyButton() {
+  $("copyFeedback").hidden = true;
+  $("copyMessage").disabled = !currentTemplate().blocks.some(block => {
+    if (block.type === "text") return Boolean(block.text?.trim());
+    if (block.type === "link") return Boolean(block.title?.trim() || block.url?.trim());
+    if (block.type === "image") return Boolean(imageSource(block.url));
+    return false;
+  });
+}
+
+function feedback(message, isError = false) {
+  const node = $("copyFeedback");
+  node.hidden = false;
+  node.textContent = message;
+  node.dataset.error = String(isError);
+}
+
+async function copyMessage() {
+  const { text, html, images } = messageContent(currentTemplate().blocks);
+  if (images.length === 1 && (!text || text === images[0])) {
+    await copyImage(images[0]);
+    return;
+  }
+  if (!html) return;
+
+  const placeholderNote = /\{\{[^{}]+\}\}/.test(text) ? " 案例里还有 {{变量}}，发送前记得替换。" : "";
+  try {
+    await writeRichClipboard(text, html);
+    const imageNote = images.length ? " 如果聊天工具没粘贴出图片，可单独复制图片。" : "";
+    feedback("已复制，可粘贴到聊天输入框。" + imageNote + placeholderNote);
+  } catch {
+    if (text && await writePlainClipboard(text)) {
+      const imageNote = images.length ? " 图片可单独复制。" : "";
+      feedback("已复制文字和链接。" + imageNote + placeholderNote);
+    } else {
+      const imageNote = images.length ? " 可使用「复制图片」。" : " 可选中文字后按 Ctrl+C。";
+      feedback("浏览器未能写入剪贴板。" + imageNote, true);
+    }
+  }
+}
+
+async function writeRichClipboard(text, html) {
+  if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/plain": new Blob([text], { type: "text/plain" }),
+        "text/html": new Blob([html], { type: "text/html" })
+      })]);
+      return;
+    } catch {
+      // Local documents and embedded browsers may use the copy event instead.
+    }
+  }
+  if (!copyWithEvent({ "text/plain": text, "text/html": html })) throw new Error("Rich copy blocked");
+}
+
+async function writePlainClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return copyWithEvent({ "text/plain": text });
+  }
+}
+
+function copyWithEvent(formats) {
+  const priorFocus = document.activeElement;
+  const proxy = element("textarea");
+  proxy.value = formats["text/plain"] || " ";
+  proxy.setAttribute("readonly", "");
+  proxy.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+  document.body.append(proxy);
+  proxy.select();
+  let handled = false;
+  function writeFormats(event) {
+    if (!event.clipboardData) return;
+    event.preventDefault();
+    for (const [type, value] of Object.entries(formats)) event.clipboardData.setData(type, value);
+    handled = true;
+  }
+  document.addEventListener("copy", writeFormats);
+  try {
+    return document.execCommand("copy") && handled;
+  } catch {
+    return false;
+  } finally {
+    document.removeEventListener("copy", writeFormats);
+    proxy.remove();
+    priorFocus?.focus();
+  }
+}
+
+async function copyImage(source) {
+  try {
+    if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw new Error("Clipboard unavailable");
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": imageToPNG(source) })]);
+    feedback("图片已复制，可粘贴到聊天输入框。");
+  } catch {
+    feedback("当前浏览器未能复制图片。可右键图片，选择「复制图像」。", true);
+  }
+}
+
+async function imageToPNG(source) {
+  if (source.startsWith("data:image/png;base64,")) {
+    return (await fetch(source)).blob();
+  }
+  const image = new Image();
+  if (!source.startsWith("data:")) image.crossOrigin = "anonymous";
+  image.src = source;
+  await image.decode();
+  const canvas = element("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  canvas.getContext("2d").drawImage(image, 0, 0);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG conversion failed")), "image/png");
+  });
+}
+
+$("templateName").addEventListener("input", event => {
+  currentTemplate().name = event.target.value;
+  renderTemplateList();
+  scheduleSave();
+});
+$("categoryFilter").addEventListener("change", event => {
+  categoryFilter = event.target.value;
+  renderEditor();
+});
+$("templateCategory").addEventListener("change", event => changeCategory(event.target.value));
+$("newTemplate").addEventListener("click", () => createTemplate());
+$("newInCategory").addEventListener("click", () => createTemplate());
+$("newSameCategory").addEventListener("click", () => {
+  categoryFilter = currentTemplate().category;
+  createTemplate(categoryFilter);
+});
+$("manageCategories").addEventListener("click", () => {
+  renderCategoryManager();
+  $("manageDialog").showModal();
+});
+$("closeManager").addEventListener("click", () => $("manageDialog").close());
+$("addCategory").addEventListener("click", () => openCategoryForm());
+$("addManagedCategory").addEventListener("click", () => openCategoryForm());
+$("cancelCategory").addEventListener("click", () => $("categoryDialog").close());
+$("categoryName").addEventListener("input", event => event.target.setCustomValidity(""));
+$("categoryForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = $("categoryName");
+  const name = input.value.trim();
+  const original = categoryBeingEdited;
+  const existing = allCategories().some(category =>
+    category !== original && category.toLowerCase() === name.toLowerCase()
+  );
+  const error = !name ? "请输入类型名称。" : existing ? "这个类型已存在，请在列表中选择。" : "";
+  if (error) {
+    input.setCustomValidity(error);
+    input.reportValidity();
+    return;
+  }
+  $("categoryDialog").close();
+  if (original !== null) {
+    if (original !== name) replaceCategory(original, name);
+  } else {
+    state.categories.push(name);
+    if ($("manageDialog").open) {
+      scheduleSave();
+      renderCategoryControls();
+      renderCategoryManager(name);
+    } else {
+      changeCategory(name);
+      $("templateCategory").focus();
+    }
+  }
+});
+$("cancelDelete").addEventListener("click", () => {
+  pendingDeletion = null;
+  $("deleteDialog").close();
+});
+$("deleteDialog").addEventListener("cancel", () => { pendingDeletion = null; });
+$("confirmDelete").addEventListener("click", () => {
+  const action = pendingDeletion;
+  pendingDeletion = null;
+  $("deleteDialog").close();
+  action?.();
+});
+$("addActions").addEventListener("click", event => {
+  const type = event.target.dataset.add;
+  if (!type) return;
+  currentTemplate().blocks.push(newBlock(type));
+  scheduleSave();
+  renderBlocks();
+  $("blocks").lastElementChild.querySelector("textarea, input")?.focus();
+});
+$("copyMessage").addEventListener("click", copyMessage);
+window.addEventListener("pagehide", saveNow);
+renderEditor();
+
+</script>
+  </body>
+</html>
